@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   BackHandler,
@@ -17,6 +17,7 @@ import { refDaPeca } from './PecaRow';
 import Button from './Button';
 import { ordenarTamanhos } from '../utils/tamanhos';
 import PecaFoto from './PecaFoto';
+import DenunciarSheet from './DenunciarSheet';
 
 const { width, height } = Dimensions.get('window');
 const PHOTO_HEIGHT = Math.round(height * 0.36);
@@ -40,6 +41,12 @@ const ProductDetailSheet: React.FC<ProductDetailSheetProps> = ({
   onAddToCart,
 }) => {
   const translateY = useRef(new Animated.Value(height)).current;
+  const [denunciando, setDenunciando] = useState(false);
+
+  // Trocou de peça (ou fechou): a ficha de denúncia não fica aberta para a peça errada.
+  useEffect(() => {
+    setDenunciando(false);
+  }, [look]);
 
   useEffect(() => {
     Animated.spring(translateY, {
@@ -162,8 +169,24 @@ const ProductDetailSheet: React.FC<ProductDetailSheetProps> = ({
             ) : null}
             <Button variant="secondary" label="Salvar peça" icon="bookmark-outline" onPress={onSave} />
           </View>
+
+          {/* Denunciar: discreto e separado das ações de compra, para não ser tocado sem querer */}
+          <TouchableOpacity
+            onPress={() => setDenunciando(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Denunciar esta peça"
+            className="min-h-12 flex-row items-center justify-center gap-2 mt-3"
+          >
+            <Ionicons name="flag-outline" size={18} color={colors.ink[4]} />
+            <Text className="text-ink-4 text-base font-sans-semibold underline">Denunciar esta peça</Text>
+          </TouchableOpacity>
         </ScrollView>
       </Animated.View>
+
+      <DenunciarSheet
+        alvo={denunciando ? { tipo: 'look', id: look.id, nome: look.name } : null}
+        onClose={() => setDenunciando(false)}
+      />
     </>
   );
 };

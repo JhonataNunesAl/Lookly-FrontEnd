@@ -20,6 +20,7 @@ import { formatarNumero } from '../utils/format';
 import Toast from '../components/Toast';
 import ProductDetailSheet from '../components/ProductDetailSheet';
 import Button from '../components/Button';
+import DenunciarSheet from '../components/DenunciarSheet';
 import PecaRow from '../components/PecaRow';
 import ScreenHeader from '../components/ScreenHeader';
 import { colors } from '../theme/colors';
@@ -38,6 +39,7 @@ export default function StoreDetailScreen(): React.ReactElement {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [detailLook, setDetailLook] = useState<LookResponse | null>(null);
+  const [denunciandoLoja, setDenunciandoLoja] = useState(false);
   const cursorRef = useRef<string | null>(null);
   const carregandoMaisRef = useRef(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -158,19 +160,30 @@ export default function StoreDetailScreen(): React.ReactElement {
         contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <View className="flex-row items-center gap-4 mb-4">
-            {seller.store_logo_url ? (
-              <Image source={{ uri: seller.store_logo_url }} className="w-16 h-16 rounded-lg bg-surface-4" />
-            ) : (
-              <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center">
-                <Ionicons name="storefront" size={30} color={colors.signal.DEFAULT} />
-              </View>
-            )}
-            {seller.description ? (
-              <Text className="flex-1 text-ink-2 text-base leading-6">{seller.description}</Text>
-            ) : (
-              <View className="flex-1" />
-            )}
+          <View className="mb-4">
+            <View className="flex-row items-center gap-4">
+              {seller.store_logo_url ? (
+                <Image source={{ uri: seller.store_logo_url }} className="w-16 h-16 rounded-lg bg-surface-4" />
+              ) : (
+                <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center">
+                  <Ionicons name="storefront" size={30} color={colors.signal.DEFAULT} />
+                </View>
+              )}
+              {seller.description ? (
+                <Text className="flex-1 text-ink-2 text-base leading-6">{seller.description}</Text>
+              ) : (
+                <View className="flex-1" />
+              )}
+            </View>
+            <TouchableOpacity
+              onPress={() => setDenunciandoLoja(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Denunciar esta loja"
+              className="min-h-12 flex-row items-center gap-2 self-start"
+            >
+              <Ionicons name="flag-outline" size={18} color={colors.ink[4]} />
+              <Text className="text-ink-4 text-base font-sans-semibold underline">Denunciar esta loja</Text>
+            </TouchableOpacity>
           </View>
         }
         ListEmptyComponent={
@@ -188,6 +201,10 @@ export default function StoreDetailScreen(): React.ReactElement {
         onAddToCart={() => detailLook && handleAddToCart(detailLook)}
       />
       <Toast message={toastMsg} visible={toastVisible} />
+      <DenunciarSheet
+        alvo={denunciandoLoja ? { tipo: 'seller', id: seller.id, nome: seller.store_name } : null}
+        onClose={() => setDenunciandoLoja(false)}
+      />
     </View>
   );
 }
