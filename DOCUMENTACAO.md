@@ -214,6 +214,12 @@ Se algum passo falhar no meio, repetir termina o serviço. **Conta com pedidos
 registrados não é excluída pelo app** (pedido é registro fiscal): a resposta é
 "fale com o suporte". Ainda não foi testada contra o banco real.
 
+**Denunciar conteúdo**: em toda peça ("Denunciar esta peça", no rodapé do detalhe) e em toda
+loja ("Denunciar esta loja", na vitrine) há um formulário com motivo (impróprio, golpe,
+falsificação, spam, menor de idade, outro) e detalhes opcionais. O servidor guarda uma denúncia
+por pessoa e item e aceita até 10 por hora. **Ainda não existe tela de moderação**: quem trata
+as denúncias lê a tabela `reports` no Supabase.
+
 **Registro de erros**: exceções do app, promises rejeitadas, telas que quebram
 ao desenhar (o app mostra "Algo deu errado" em vez de fechar) e falhas de
 servidor/rede são enviados em lote ao Lucker (`POST /api/logs/client`) e
