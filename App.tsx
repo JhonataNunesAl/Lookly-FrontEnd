@@ -1,8 +1,12 @@
 import './global.css';
+import './src/lib/alertWeb';
+import { LARGURA_MAX_WEB } from './src/lib/webLayout';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  Animated,
+  Platform,
   View,
 } from 'react-native';
 import Text from './src/components/Text';
@@ -33,6 +37,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 // safe-area-context) respeita o inset dos dois; `cssInterop` é o que faz o
 // `className` do NativeWind chegar nele, já que não é um componente do RN.
 cssInterop(SafeAreaView, { className: 'style' });
+// Idem para o Animated.View: no site as classes dele (absolute, z-*, bottom-*) não
+// chegavam, e o detalhe da peça, o toast e os selos do feed saíam do lugar.
+cssInterop(Animated.View, { className: 'style' });
 
 // --- Telas de Usuário ---
 import LoginScreen from './src/screens/LoginScreen';
@@ -41,6 +48,7 @@ import SearchScreen from './src/screens/SearchScreen';
 import WishlistScreen from './src/screens/WishlistScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import CarrinhoScreen from './src/screens/CarrinhoScreen';
+import CheckoutScreen from './src/screens/CheckoutScreen';
 import PedidoScreen from './src/screens/PedidoScreen';
 import RegisterUserScreen from './src/screens/RegisterUserScreen';
 import ConfirmEmailScreen from './src/screens/ConfirmEmailScreen';
@@ -55,9 +63,13 @@ import ComingSoonScreen from './src/screens/ComingSoonScreen';
 import RegisterCompanyScreen from './src/screens/RegisterCompanyScreen';
 import CompanyDashboardScreen from './src/screens/CompanyDashboardScreen'; // Dashboard principal
 import AddProductScreen from './src/screens/AddProductScreen';
+import ImportProductsScreen from './src/screens/ImportProductsScreen';
 import CompanyCatalogScreen from './src/screens/CompanyCatalogScreen';
 import CompanyInsightsScreen from './src/screens/CompanyInsightsScreen';
 import CompanyProfileScreen from './src/screens/CompanyProfileScreen';
+import VendasScreen from './src/screens/VendasScreen';
+import HistoricoEstoqueScreen from './src/screens/HistoricoEstoqueScreen';
+import AdminScreen from './src/screens/AdminScreen';
 
 import { UserTabParamList, BusinessTabParamList } from './src/types';
 import { colors } from './src/theme/colors';
@@ -162,7 +174,7 @@ function BusinessTabs() {
   return (
     <BusinessTab.Navigator screenOptions={tabOptions} tabBar={(props) => <CatalogTabBar {...props} />}>
       <BusinessTab.Screen name="Dashboard" component={CompanyDashboardScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'storefront', inativo: 'storefront-outline' }} label="Início" focused={focused} /> }} />
-      <BusinessTab.Screen name="Catalogo" component={CompanyCatalogScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'hanger', inativo: 'hanger' }} label="Itens" focused={focused} /> }} />
+      <BusinessTab.Screen name="Catalogo" component={CompanyCatalogScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'hanger', inativo: 'hanger' }} label="Estoque" focused={focused} /> }} />
       <BusinessTab.Screen name="Insights" component={CompanyInsightsScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'abacus', inativo: 'abacus' }} label="Insights" focused={focused} /> }} />
       <BusinessTab.Screen name="Perfil" component={CompanyProfileScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'stamper', inativo: 'stamper' }} label="Marca" focused={focused} /> }} />
     </BusinessTab.Navigator>
@@ -220,14 +232,30 @@ export default function App(): React.ReactElement | null {
     }
   };
 
+  // Site: o Mercado Pago devolve para `/?pagamento=aprovado&pedido=<id>`. Abre
+  // Meus pedidos com esse pedido em destaque e limpa a URL.
+  const voltarDoPagamento = () => {
+    if (Platform.OS !== 'web') return;
+    const loc = (globalThis as any).location;
+    if (!loc?.search) return;
+    const q = new URLSearchParams(loc.search);
+    if (!q.get('pagamento')) return;
+    const pedidoId = q.get('pedido') ?? undefined;
+    (globalThis as any).history?.replaceState(null, '', loc.pathname);
+    if (rotaInicial === 'MainUser' || rotaInicial === 'MainBusiness') {
+      (navigationRef as any).navigate('Pedidos', { pedidoId });
+    }
+  };
+
   // Mantém a splash (creme, ver app.json) até a fonte carregar — sem isso a
   // primeira tela pisca com a fonte do sistema antes de trocar pra Hind.
   if (!pronto) return null;
 
   return (
+    <ColunaWeb>
     <ErrorBoundary>
     <SafeAreaProvider>
-    <NavigationContainer ref={navigationRef} onStateChange={lembrarPainel} onReady={lembrarPainel}>
+    <NavigationContainer ref={navigationRef} onStateChange={lembrarPainel} onReady={() => { lembrarPainel(); voltarDoPagamento(); }}>
       {/* Inicial: Login, ou direto o painel quando já há sessão salva */}
       <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={rotaInicial ?? 'Login'}>
         
@@ -247,10 +275,20 @@ export default function App(): React.ReactElement | null {
           component={AddProductScreen} 
           options={{ animation: 'slide_from_bottom' }} 
         />
+        <Stack.Screen
+          name="ImportProducts"
+          component={ImportProductsScreen}
+          options={{ animation: 'slide_from_right' }}
+        />
         <Stack.Screen 
           name="Carrinho" 
           component={CarrinhoScreen} 
           options={{ animation: 'slide_from_right' }} 
+        />
+        <Stack.Screen
+          name="Checkout"
+          component={CheckoutScreen}
+          options={{ animation: 'slide_from_right' }}
         />
         <Stack.Screen
           name="Pedidos"
@@ -287,6 +325,10 @@ export default function App(): React.ReactElement | null {
           component={ExcluirContaScreen}
           options={{ animation: 'slide_from_right' }}
         />
+        <Stack.Screen name="Vendas" component={VendasScreen} />
+        <Stack.Screen name="HistoricoEstoque" component={HistoricoEstoqueScreen} />
+        {/* Administração: o botão só aparece para o admin; o servidor recusa os demais */}
+        <Stack.Screen name="Admin" component={AdminScreen} options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="ComingSoon"
           component={ComingSoonScreen}
@@ -297,5 +339,33 @@ export default function App(): React.ReactElement | null {
     </NavigationContainer>
     </SafeAreaProvider>
     </ErrorBoundary>
+    </ColunaWeb>
+  );
+}
+
+/**
+ * No site, o app fica numa coluna do tamanho de um celular, centralizada, com o
+ * fundo de papel nas laterais — a mesma experiência do app, sem esticar fotos e
+ * botões por 1900px. No celular é transparente (só devolve os filhos).
+ */
+function ColunaWeb({ children }: { children: React.ReactNode }): React.ReactElement {
+  if (Platform.OS !== 'web') return <>{children}</>;
+  return (
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#E4D6B6' }}>
+      <View
+        style={{
+          flex: 1,
+          width: '100%',
+          maxWidth: LARGURA_MAX_WEB,
+          overflow: 'hidden',
+          backgroundColor: '#F3E9D2',
+          borderLeftWidth: 1,
+          borderRightWidth: 1,
+          borderColor: 'rgba(0,0,0,0.12)',
+        }}
+      >
+        {children}
+      </View>
+    </View>
   );
 }

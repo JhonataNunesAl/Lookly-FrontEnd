@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   FlatList,
@@ -8,6 +8,8 @@ import {
   Modal,
   Alert,
   ActivityIndicator,
+  RefreshControl,
+  ScrollView,
 } from 'react-native';
 import Text from '../components/Text';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -15,116 +17,163 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
-import { fetchMyLooks, updateLookStock, deleteLook } from '../lib/sellers';
+import { deleteLook } from '../lib/sellers';
 import { fetchCategories } from '../lib/categories';
-import { LookResponse, CategoryResponse } from '../types/api';
+import { alterarStatusPeca, fetchColecoes, fetchItensEstoque, mensagemDeErro } from '../lib/inventory';
+import { CategoryResponse, ColecaoLoja, ItemEstoque, LookResponse, MovimentoCreate, OrdemEstoque, SituacaoEstoque } from '../types/api';
 import { contar, formatarMoeda } from '../utils/format';
+import { ORDENS, SITUACOES, rotuloCondicao } from '../utils/estoque';
+import { ESTOQUE_BAIXO } from '../utils/loja';
 import Button from '../components/Button';
 import PecaFoto from '../components/PecaFoto';
+import MovimentoSheet from '../components/MovimentoSheet';
 import { refDaPeca } from '../components/PecaRow';
+import { ColecoesDaPecaSheet, ColecoesSheet } from '../components/ColecoesSheets';
 
-const TODAS = 'todas';
 const STATUS_ROTULO: Record<string, string> = {
-  draft: 'Rascunho',
+  draft: 'Pausada (fora do feed)',
   under_review: 'Em revisão',
   removed: 'Removida',
 };
 
-/** Catálogo da loja: as peças que a loja publicou, com estoque e ações. */
+/**
+ * Estoque da loja (aba "Itens"): cada peça com o que está à venda, reservado e
+ * vendido, há quanto tempo está parada, e as ações do dia a dia de um brechó —
+ * registrar venda feita fora do app, reservar para alguém, repor, corrigir a
+ * contagem, pausar. A busca, os filtros e a ordem rodam no servidor
+ * (`GET /inventory/items`), então funcionam com milhares de peças.
+ */
 export default function CompanyCatalogScreen(): React.ReactElement {
-  const [looks, setLooks] = useState<LookResponse[]>([]);
-  const [categories, setCategories] = useState<CategoryResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState(TODAS);
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const [itens, setItens] = useState<ItemEstoque[]>([]);
+  const [counts, setCounts] = useState<Partial<Record<SituacaoEstoque, number>>>({});
+  const [total, setTotal] = useState(0);
+  const [categorias, setCategorias] = useState<CategoryResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [atualizando, setAtualizando] = useState(false);
+  const [error, setError] = useState(false);
 
-  const [editingLook, setEditingLook] = useState<LookResponse | null>(null);
-  const [stockInput, setStockInput] = useState('0');
-  const [saving, setSaving] = useState(false);
+  const [busca, setBusca] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [situacao, setSituacao] = useState<SituacaoEstoque>('todos');
+  const [categoria, setCategoria] = useState<string | null>(null);
+  const [ordem, setOrdem] = useState<OrdemEstoque>('recentes');
+  const [colecao, setColecao] = useState<string | null>(null);
+  const [colecoes, setColecoes] = useState<ColecaoLoja[]>([]);
+  const [carregandoColecoes, setCarregandoColecoes] = useState(false);
+  // Qual ficha de filtro está aberta (uma por vez).
+  const [ficha, setFicha] = useState<'ordem' | 'categoria' | 'colecao' | null>(null);
+  const [colecoesDe, setColecoesDe] = useState<ItemEstoque | null>(null);
 
-  const cursorRef = useRef<string | null>(null);
+  const [movimentando, setMovimentando] = useState<LookResponse | null>(null);
+  const [tipoInicial, setTipoInicial] = useState<MovimentoCreate['kind']>('venda_externa');
+  const [menuDe, setMenuDe] = useState<ItemEstoque | null>(null);
+
+  const offsetRef = useRef<number | null>(0);
   const carregandoMaisRef = useRef(false);
+  const pedidoRef = useRef(0);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  // Busca com atraso: não dispara uma consulta por letra digitada.
+  useEffect(() => {
+    const t = setTimeout(() => setBuscaAplicada(busca), 350);
+    return () => clearTimeout(t);
+  }, [busca]);
+
+  const load = useCallback(async (silencioso = false) => {
+    const meu = ++pedidoRef.current;
+    if (!silencioso) setLoading(true);
     setError(false);
-    fetchMyLooks()
-      .then((res) => {
-        cursorRef.current = res.next_cursor;
-        setLooks(res.items);
-      })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+    try {
+      const res = await fetchItensEstoque({
+        q: buscaAplicada, situacao, categoryId: categoria, colecaoId: colecao, sort: ordem,
+      });
+      if (meu !== pedidoRef.current) return; // resposta antiga de um filtro já trocado
+      setItens(res.items);
+      setCounts(res.counts);
+      setTotal(res.total);
+      offsetRef.current = res.next_offset;
+    } catch {
+      if (meu === pedidoRef.current) setError(true);
+    } finally {
+      if (meu === pedidoRef.current) {
+        setLoading(false);
+        setAtualizando(false);
+      }
+    }
+  }, [buscaAplicada, situacao, categoria, colecao, ordem]);
+
+  const carregarColecoes = useCallback(async () => {
+    setCarregandoColecoes(true);
+    try {
+      setColecoes(await fetchColecoes());
+    } catch {
+      // sem coleções: o filtro só mostra "Todas"
+    } finally {
+      setCarregandoColecoes(false);
+    }
   }, []);
 
-  // Próxima página do catálogo (antes lojas com mais de 20 peças perdiam o resto).
+  useFocusEffect(useCallback(() => { load(itens.length > 0); }, [load])); // eslint-disable-line react-hooks/exhaustive-deps
+  useFocusEffect(useCallback(() => { carregarColecoes(); }, [carregarColecoes]));
+
+  useEffect(() => {
+    fetchCategories().then(setCategorias).catch(() => {});
+  }, []);
+
   const carregarMais = useCallback(async () => {
-    if (!cursorRef.current || carregandoMaisRef.current) return;
+    if (offsetRef.current == null || carregandoMaisRef.current) return;
     carregandoMaisRef.current = true;
+    const meu = pedidoRef.current;
     try {
-      const mais = await fetchMyLooks(cursorRef.current);
-      cursorRef.current = mais.next_cursor;
-      setLooks((atual) => [...atual, ...mais.items]);
+      const res = await fetchItensEstoque({
+        q: buscaAplicada, situacao, categoryId: categoria, colecaoId: colecao, sort: ordem, offset: offsetRef.current,
+      });
+      if (meu !== pedidoRef.current) return;
+      offsetRef.current = res.next_offset;
+      setItens((atual) => [...atual, ...res.items]);
     } catch {
       // tenta de novo no próximo fim de lista
     } finally {
       carregandoMaisRef.current = false;
     }
-  }, []);
+  }, [buscaAplicada, situacao, categoria, colecao, ordem]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-      fetchCategories().then(setCategories).catch(() => {});
-    }, [load]),
-  );
+  /** Depois de uma movimentação: atualiza a peça na lista e as contagens. */
+  const aposMudanca = () => load(true);
 
-  const filteredProducts = useMemo(() => {
-    return looks.filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase());
-      const matchesFilter = filter === TODAS || item.category_id === filter;
-      return matchesSearch && matchesFilter;
-    });
-  }, [looks, search, filter]);
-
-  const openStockEditor = (item: LookResponse) => {
-    setEditingLook(item);
-    setStockInput(String(item.stock_quantity));
+  const abrirMovimento = (item: LookResponse, tipo: MovimentoCreate['kind']) => {
+    setMenuDe(null);
+    setTipoInicial(tipo);
+    setMovimentando(item);
   };
 
-  const handleSaveStock = async () => {
-    if (!editingLook) return;
-    setSaving(true);
+  const alternarPausa = async (item: ItemEstoque) => {
+    setMenuDe(null);
+    const novo = item.status === 'active' ? 'draft' : 'active';
     try {
-      const atualizado = await updateLookStock(editingLook.id, Number(stockInput || '0'));
-      setLooks((prev) => prev.map((l) => (l.id === atualizado.id ? atualizado : l)));
-      setEditingLook(null);
-    } catch {
-      Alert.alert('Ops', 'Não foi possível atualizar o estoque agora.');
-    } finally {
-      setSaving(false);
+      await alterarStatusPeca(item.id, novo);
+      aposMudanca();
+    } catch (e) {
+      Alert.alert('Ops', mensagemDeErro(e, 'Não foi possível mudar a peça agora.'));
     }
   };
 
-  const confirmarRemocao = (item: LookResponse) => {
+  const confirmarRemocao = (item: ItemEstoque) => {
+    setMenuDe(null);
     Alert.alert(
-      'Remover peça',
-      `“${item.name}” sai do catálogo e do feed. Isso não pode ser desfeito.`,
+      'Apagar peça',
+      `“${item.name}” sai do catálogo e do feed. Isso não pode ser desfeito. Se só quer tirar do ar por um tempo, use "Pausar".`,
       [
         { text: 'Manter', style: 'cancel' },
         {
-          text: 'Remover',
+          text: 'Apagar',
           style: 'destructive',
           onPress: async () => {
-            const antes = looks;
-            setLooks((atual) => atual.filter((l) => l.id !== item.id));
             try {
               await deleteLook(item.id);
-            } catch {
-              setLooks(antes);
-              Alert.alert('Ops', 'Não foi possível remover a peça agora.');
+              aposMudanca();
+            } catch (e) {
+              Alert.alert('Não foi possível apagar', mensagemDeErro(e, 'Tente de novo em instantes.'));
             }
           },
         },
@@ -132,8 +181,17 @@ export default function CompanyCatalogScreen(): React.ReactElement {
     );
   };
 
-  const renderProduct = ({ item }: { item: LookResponse }) => {
+  const nomeColecao: Record<string, string> = Object.fromEntries(colecoes.map((c) => [c.id, c.name]));
+
+  const renderItem = ({ item }: { item: ItemEstoque }) => {
     const rotuloStatus = STATUS_ROTULO[item.status];
+    const reservado = item.reserved_quantity ?? 0;
+    const disp = item.available_quantity;
+    const corEstoque = item.stock_quantity <= 0 ? colors.danger : disp <= ESTOQUE_BAIXO ? colors.warning : colors.success;
+    const condicao = rotuloCondicao(item.condition);
+    const parado = item.status === 'active' && item.stock_quantity > 0 && (item.days_without_sale ?? 0) >= 30;
+    const nomesColecoes = (item.collection_ids ?? []).map((id) => nomeColecao[id]).filter(Boolean);
+
     return (
       <View className="bg-surface rounded-card border border-surface-5 p-3 mb-3">
         <View className="flex-row">
@@ -143,36 +201,70 @@ export default function CompanyCatalogScreen(): React.ReactElement {
 
           <View className="flex-1 ml-3">
             <Text className="text-ink text-lg font-display-bold" numberOfLines={2}>{item.name}</Text>
-            <Text className="text-ink-4 text-sm font-mono">{refDaPeca(item.id)}</Text>
+            <Text className="text-ink-4 text-sm font-mono" numberOfLines={1}>
+              {[refDaPeca(item.id), item.brand, condicao].filter(Boolean).join(' · ')}
+            </Text>
             <Text className="text-seal text-xl font-display-bold">
               {item.price != null ? formatarMoeda(item.price, true) : 'Sem preço'}
             </Text>
 
-            {/* Estoque e situação = ícone + texto, nunca só a cor */}
+            {/* Estoque: ícone + texto, nunca só a cor */}
             <View className="flex-row items-center mt-1 gap-1.5">
               <MaterialCommunityIcons
                 name={item.stock_quantity > 0 ? 'package-variant-closed' : 'package-variant-closed-remove'}
                 size={18}
-                color={item.stock_quantity > 0 ? colors.success : colors.danger}
+                color={corEstoque}
               />
-              <Text className={`text-sm font-sans-semibold ${item.stock_quantity > 0 ? 'text-success' : 'text-danger'}`}>
-                {item.stock_quantity > 0 ? `${item.stock_quantity} em estoque` : 'Sem estoque'}
+              <Text className="text-sm font-sans-semibold" style={{ color: corEstoque }}>
+                {item.stock_quantity <= 0
+                  ? 'Esgotada'
+                  : reservado > 0
+                    ? `${disp} à venda · ${reservado} reservada${reservado > 1 ? 's' : ''}`
+                    : `${disp} em estoque`}
               </Text>
             </View>
             {rotuloStatus ? (
               <View className="flex-row items-center mt-0.5 gap-1.5">
-                <MaterialCommunityIcons name="clock-outline" size={18} color={colors.warning} />
+                <MaterialCommunityIcons name={item.status === 'draft' ? 'pause-circle-outline' : 'clock-outline'} size={18} color={colors.warning} />
                 <Text className="text-warning text-sm font-sans-semibold">{rotuloStatus}</Text>
               </View>
             ) : null}
             <Text className="text-ink-3 text-sm font-display-italic mt-0.5">
-              {contar(item.likes_count, 'curtida', 'curtidas')} · {contar(item.saves_count, 'salvo', 'salvos')}
+              {item.units_sold > 0
+                ? `${contar(item.units_sold, 'vendida', 'vendidas')} · ${formatarMoeda(item.revenue)}`
+                : 'Nenhuma venda ainda'}
+              {parado ? ` · ${item.days_without_sale} dias parada` : ''}
             </Text>
+            {nomesColecoes.length > 0 ? (
+              <View className="flex-row items-center mt-1 gap-1.5">
+                <MaterialCommunityIcons name="folder-outline" size={16} color={colors.ink[4]} />
+                <Text className="flex-1 text-ink-4 text-sm font-sans-semibold" numberOfLines={1}>
+                  {nomesColecoes.join(' · ')}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
-        {/* Ações — texto sublinhado entre filetes pontilhados, como as notas de rodapé */}
+        {/* Ações rápidas */}
         <View className="flex-row border-t border-dotted border-ink-5 mt-3">
+          <TouchableOpacity
+            onPress={() => abrirMovimento(item, 'venda_externa')}
+            disabled={item.stock_quantity <= 0}
+            accessibilityRole="button"
+            accessibilityLabel={`Registrar venda de ${item.name}`}
+            className="flex-1 min-h-12 items-center justify-center"
+          >
+            <Text className={`text-base font-sans-bold underline ${item.stock_quantity <= 0 ? 'text-ink-5 line-through' : 'text-ink'}`}>Vendi</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => abrirMovimento(item, item.stock_quantity <= 0 ? 'entrada' : 'reserva')}
+            accessibilityRole="button"
+            accessibilityLabel={`Movimentar estoque de ${item.name}`}
+            className="flex-1 min-h-12 items-center justify-center"
+          >
+            <Text className="text-ink text-base font-sans-bold underline">Estoque</Text>
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => navigation.navigate('AddProduct', { look: item })}
             accessibilityRole="button"
@@ -182,27 +274,39 @@ export default function CompanyCatalogScreen(): React.ReactElement {
             <Text className="text-ink text-base font-sans-bold underline">Editar</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => openStockEditor(item)}
+            onPress={() => setMenuDe(item)}
             accessibilityRole="button"
-            accessibilityLabel={`Ajustar estoque de ${item.name}`}
-            className="flex-1 min-h-12 items-center justify-center"
+            accessibilityLabel={`Mais ações para ${item.name}`}
+            className="w-14 min-h-12 items-center justify-center"
           >
-            <Text className="text-ink text-base font-sans-bold underline">Estoque</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => confirmarRemocao(item)}
-            accessibilityRole="button"
-            accessibilityLabel={`Remover ${item.name}`}
-            className="flex-1 min-h-12 items-center justify-center"
-          >
-            <Text className="text-seal text-base font-sans-bold underline">Remover</Text>
+            <Ionicons name="ellipsis-horizontal" size={22} color={colors.ink.DEFAULT} />
           </TouchableOpacity>
         </View>
       </View>
     );
   };
 
-  const opcoes = [{ id: TODAS, name: 'Todas' }, ...categories];
+  const opcoesCategoria = [{ id: null as string | null, name: 'Todas as categorias' }, ...categorias];
+  const rotuloOrdem = ORDENS.find((o) => o.id === ordem)?.rotulo ?? '';
+  const rotuloCategoria = categorias.find((c) => c.id === categoria)?.name ?? null;
+  const rotuloColecao = colecoes.find((c) => c.id === colecao)?.name ?? null;
+  const rotuloSituacao = SITUACOES.find((x) => x.id === situacao)?.rotulo ?? '';
+  const filtrosAtivos = [
+    situacao !== 'todos' ? rotuloSituacao : null,
+    categoria ? rotuloCategoria : null,
+    colecao ? rotuloColecao : null,
+    buscaAplicada ? `“${buscaAplicada}”` : null,
+  ].filter(Boolean) as string[];
+  // Busca, categoria e coleção recortam também as contagens dos chips.
+  const recorte = !!(buscaAplicada || categoria || colecao);
+  const semNenhumaPeca = counts.todos === 0 && !recorte;
+  const limparFiltros = () => {
+    setSituacao('todos');
+    setCategoria(null);
+    setColecao(null);
+    setBusca('');
+    setBuscaAplicada('');
+  };
 
   return (
     <View className="flex-1 bg-background">
@@ -212,37 +316,55 @@ export default function CompanyCatalogScreen(): React.ReactElement {
       <SafeAreaView edges={['top']} className="bg-background">
         <View className="flex-row items-center px-5 min-h-16 py-2 gap-3">
           <View className="flex-1">
-            <Text className="text-ink text-3xl font-display-bold">Catálogo</Text>
+            <Text className="text-ink text-3xl font-display-bold">Estoque</Text>
             <Text className="text-ink-3 text-base font-display-italic">
-              {!loading && !error ? contar(looks.length, 'peça publicada', 'peças publicadas') : 'Suas peças'}
+              {counts.todos == null
+                ? 'Suas peças'
+                : colecao && rotuloColecao
+                  ? `${contar(counts.todos, 'peça', 'peças')} em “${rotuloColecao}”`
+                  : recorte
+                    ? contar(counts.todos, 'peça neste filtro', 'peças neste filtro')
+                    : contar(counts.todos, 'peça cadastrada', 'peças cadastradas')}
             </Text>
           </View>
           <Button
             variant="icon"
+            icon="cloud-upload-outline"
+            accessibilityLabel="Importar ou exportar planilha de peças"
+            onPress={() => navigation.navigate('ImportProducts')}
+          />
+          <Button
+            variant="icon"
+            icon="time-outline"
+            accessibilityLabel="Histórico de movimentações"
+            onPress={() => navigation.navigate('HistoricoEstoque')}
+          />
+          <Button
+            variant="icon"
             icon="add"
-            accessibilityLabel="Publicar nova peça"
+            accessibilityLabel="Cadastrar nova peça"
             onPress={() => navigation.navigate('AddProduct')}
           />
         </View>
         <View className="h-[5px] border-t-2 border-b border-ink" />
       </SafeAreaView>
 
-      {/* Campo de busca — linha de preencher */}
-      <View className="mx-4 mt-4 flex-row items-center bg-surface border border-surface-5 border-b-2 border-b-ink px-3 min-h-14">
+      {/* Busca */}
+      <View className="mx-4 mt-3 flex-row items-center bg-surface border border-surface-5 border-b-2 border-b-ink px-3 min-h-14">
         <MaterialCommunityIcons name="magnify" size={24} color={colors.ink[4]} />
         <TextInput
-          placeholder="Procurar entre as suas peças"
+          placeholder="Nome, descrição ou marca"
           placeholderTextColor={colors.ink[5]}
           className="flex-1 ml-3 text-ink text-base font-sans-medium"
           textAlignVertical="center"
           style={{ paddingVertical: 0 }}
-          value={search}
-          onChangeText={setSearch}
-          accessibilityLabel="Procurar entre as suas peças"
+          value={busca}
+          onChangeText={setBusca}
+          accessibilityLabel="Procurar no estoque"
         />
-        {search.length > 0 && (
+        {busca.length > 0 && (
           <TouchableOpacity
-            onPress={() => setSearch('')}
+            onPress={() => setBusca('')}
             accessibilityRole="button"
             accessibilityLabel="Limpar busca"
             className="w-12 h-12 -mr-3 items-center justify-center"
@@ -252,60 +374,96 @@ export default function CompanyCatalogScreen(): React.ReactElement {
         )}
       </View>
 
-      {/* Índice de categorias */}
-      {categories.length > 0 && (
-        <View>
-          <FlatList
-            horizontal
-            data={opcoes}
-            keyExtractor={(c) => c.id}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 20, gap: 22 }}
-            renderItem={({ item }) => {
-              const ativa = filter === item.id;
-              return (
-                <TouchableOpacity
-                  onPress={() => setFilter(item.id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: ativa }}
-                  className="min-h-12 justify-center"
-                >
-                  <Text
-                    className={`text-lg ${ativa ? 'text-seal font-display-bold' : 'text-ink-3 font-display-italic'}`}
-                    style={ativa ? { textDecorationLine: 'underline', textDecorationColor: colors.seal.DEFAULT } : undefined}
-                  >
-                    {item.name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }}
-          />
-        </View>
-      )}
+      {/* Situação (com contagem): quebra em linhas, então sempre cabe na tela */}
+      <View className="flex-row flex-wrap px-4 pt-2.5 gap-2">
+        {SITUACOES.map((s) => {
+          const ativa = situacao === s.id;
+          const n = counts[s.id];
+          return (
+            <TouchableOpacity
+              key={s.id}
+              onPress={() => setSituacao(s.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: ativa }}
+              className={`min-h-11 px-3 flex-row items-center gap-1.5 ${ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+            >
+              <Text className={`text-sm ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>{s.rotulo}</Text>
+              {n != null ? (
+                <Text className={`text-sm font-sans-bold ${ativa ? 'text-signal' : 'text-ink-4'}`}>{n}</Text>
+              ) : null}
+            </TouchableOpacity>
+          );
+        })}
+      </View>
 
-      {/* Lista de itens */}
+      {/* Categoria, coleção e ordem: cada um abre uma ficha com a lista inteira */}
+      <View className="flex-row flex-wrap px-4 pt-2 pb-1 gap-2">
+        {[
+          {
+            id: 'categoria' as const,
+            icone: 'shape-outline' as const,
+            rotulo: categoria ? (rotuloCategoria ?? 'Categoria') : 'Categoria',
+            ativo: !!categoria,
+          },
+          {
+            id: 'colecao' as const,
+            icone: 'folder-outline' as const,
+            rotulo: colecao ? (rotuloColecao ?? 'Coleção') : 'Coleções',
+            ativo: !!colecao,
+          },
+          { id: 'ordem' as const, icone: 'sort' as const, rotulo: rotuloOrdem, ativo: false },
+        ].map((b) => (
+          <TouchableOpacity
+            key={b.id}
+            onPress={() => setFicha(b.id)}
+            accessibilityRole="button"
+            accessibilityLabel={b.id === 'ordem' ? `Ordenar: ${rotuloOrdem}` : b.id === 'categoria' ? `Categoria: ${b.rotulo}` : `Coleção: ${b.rotulo}`}
+            className={`min-h-11 px-3 flex-row items-center gap-1.5 border ${b.ativo ? 'border-seal bg-surface border-2' : 'border-surface-5 bg-surface'}`}
+            style={{ maxWidth: '100%' }}
+          >
+            <MaterialCommunityIcons name={b.icone} size={18} color={b.ativo ? colors.seal.DEFAULT : colors.ink.DEFAULT} />
+            <Text
+              className={`text-sm font-sans-bold flex-shrink ${b.ativo ? 'text-seal' : 'text-ink'}`}
+              numberOfLines={1}
+            >
+              {b.rotulo}
+            </Text>
+            <MaterialCommunityIcons name="chevron-down" size={18} color={b.ativo ? colors.seal.DEFAULT : colors.ink[4]} />
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Lista */}
       {loading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.ink.DEFAULT} size="large" />
         </View>
       ) : error ? (
         <TouchableOpacity
-          onPress={load}
+          onPress={() => load()}
           accessibilityRole="button"
           className="mx-4 mt-6 bg-danger rounded-card p-4 min-h-12 flex-row items-center gap-3"
         >
           <Ionicons name="cloud-offline-outline" size={22} color={colors.white} />
           <Text className="text-white text-sm font-sans-semibold flex-1">
-            Não foi possível carregar seu catálogo. Toque para tentar de novo.
+            Não foi possível carregar seu estoque. Toque para tentar de novo.
           </Text>
         </TouchableOpacity>
-      ) : filteredProducts.length > 0 ? (
+      ) : itens.length > 0 ? (
         <FlatList
-          data={filteredProducts}
-          keyExtractor={item => item.id}
-          renderItem={renderProduct}
+          data={itens}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
           onEndReached={carregarMais}
           onEndReachedThreshold={0.4}
+          refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => { setAtualizando(true); load(true); }} />}
+          ListHeaderComponent={
+            total > itens.length || filtrosAtivos.length > 0 ? (
+              <Text className="text-ink-4 text-sm font-display-italic mb-2">
+                {contar(total, 'peça encontrada', 'peças encontradas')} · {rotuloOrdem.toLowerCase()}
+              </Text>
+            ) : null
+          }
           contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
           showsVerticalScrollIndicator={false}
         />
@@ -313,57 +471,150 @@ export default function CompanyCatalogScreen(): React.ReactElement {
         <View className="flex-1 items-center justify-center px-8">
           <MaterialCommunityIcons name="hanger" size={56} color={colors.ink[5]} />
           <Text className="text-ink text-xl font-display-bold text-center mt-3">
-            {looks.length === 0 ? 'Nenhuma peça publicada ainda' : 'Nenhuma peça encontrada'}
+            {semNenhumaPeca ? 'Nenhuma peça cadastrada ainda' : 'Nenhuma peça com esse filtro'}
           </Text>
           <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
-            {looks.length === 0 ? 'Publique a primeira e ela entra no feed.' : 'Tente ajustar a busca ou a categoria.'}
+            {semNenhumaPeca
+              ? 'Cadastre a primeira, ou traga o estoque todo de uma planilha.'
+              : filtrosAtivos.length > 0
+                ? `Filtrando por: ${filtrosAtivos.join(' · ')}.`
+                : 'Tente outra busca, situação ou categoria.'}
           </Text>
-          {looks.length === 0 && (
+          {!semNenhumaPeca && filtrosAtivos.length > 0 ? (
+            <View className="mt-5 self-stretch">
+              <Button variant="secondary" label="Limpar filtros e ver todas" icon="close-circle-outline" onPress={limparFiltros} />
+            </View>
+          ) : null}
+          {semNenhumaPeca && (
             <View className="mt-6 self-stretch">
-              <Button variant="primary" label="Publicar peça" icon="add" onPress={() => navigation.navigate('AddProduct')} />
+              <Button variant="primary" label="Cadastrar peça" icon="add" onPress={() => navigation.navigate('AddProduct')} />
+              <View className="mt-2">
+                <Button
+                  variant="secondary"
+                  label="Importar planilha"
+                  icon="cloud-upload-outline"
+                  onPress={() => navigation.navigate('ImportProducts')}
+                />
+              </View>
             </View>
           )}
         </View>
       )}
 
-      {/* Ajuste de estoque */}
-      <Modal visible={!!editingLook} transparent animationType="fade" onRequestClose={() => setEditingLook(null)}>
-        <View className="flex-1 bg-black/60 items-center justify-center px-8">
-          <View className="bg-surface rounded-card border border-surface-5 p-6 w-full">
-            <Text className="text-ink font-display-bold text-xl mb-1">Ajustar estoque</Text>
-            <Text className="text-ink-4 text-base font-display-italic mb-5" numberOfLines={1}>{editingLook?.name}</Text>
-
-            <View className="flex-row items-center justify-center gap-4 mb-6">
-              <TouchableOpacity
-                accessibilityLabel="Diminuir estoque"
-                onPress={() => setStockInput((v) => String(Math.max(0, Number(v || '0') - 1)))}
-                className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
-              >
-                <Ionicons name="remove" size={22} color={colors.white} />
-              </TouchableOpacity>
-              <TextInput
-                className="text-ink text-3xl font-display-black text-center w-20"
-                keyboardType="number-pad"
-                value={stockInput}
-                onChangeText={(v) => setStockInput(v.replace(/\D/g, ''))}
-                accessibilityLabel="Quantidade em estoque"
-              />
-              <TouchableOpacity
-                accessibilityLabel="Aumentar estoque"
-                onPress={() => setStockInput((v) => String(Number(v || '0') + 1))}
-                className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
-              >
-                <Ionicons name="add" size={22} color={colors.white} />
-              </TouchableOpacity>
-            </View>
-
-            <View className="gap-y-2">
-              <Button variant="primary" label="Salvar" onPress={handleSaveStock} loading={saving} />
-              <Button variant="secondary" label="Cancelar" onPress={() => setEditingLook(null)} />
-            </View>
+      {/* Ordenar / Categoria */}
+      <Modal
+        visible={ficha === 'ordem' || ficha === 'categoria'}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setFicha(null)}
+      >
+        <View className="flex-1 bg-black/60 justify-end">
+          <TouchableOpacity activeOpacity={1} onPress={() => setFicha(null)} accessible={false} className="flex-1" />
+          <View className="bg-background rounded-t-card border-t-2 border-ink p-4 pb-8" style={{ maxHeight: '80%' }}>
+            <Text className="text-ink text-xl font-display-bold mb-2 px-1">
+              {ficha === 'categoria' ? 'Categoria' : 'Ordenar por'}
+            </Text>
+            <ScrollView>
+              {(ficha === 'categoria'
+                ? opcoesCategoria.map((c) => ({ id: c.id, rotulo: c.name }))
+                : ORDENS.map((o) => ({ id: o.id as string | null, rotulo: o.rotulo }))
+              ).map((o) => {
+                const ativa = ficha === 'categoria' ? categoria === o.id : ordem === o.id;
+                return (
+                  <TouchableOpacity
+                    key={o.id ?? 'todas'}
+                    onPress={() => {
+                      if (ficha === 'categoria') setCategoria(o.id);
+                      else setOrdem(o.id as OrdemEstoque);
+                      setFicha(null);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: ativa }}
+                    className="min-h-12 flex-row items-center px-1 border-b border-dotted border-ink-5"
+                  >
+                    <Text className={`flex-1 text-base ${ativa ? 'text-seal font-sans-bold' : 'text-ink font-sans-medium'}`}>{o.rotulo}</Text>
+                    {ativa ? <Ionicons name="checkmark" size={20} color={colors.seal.DEFAULT} /> : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
           </View>
         </View>
       </Modal>
+
+      <ColecoesSheet
+        visible={ficha === 'colecao'}
+        colecoes={colecoes}
+        carregando={carregandoColecoes}
+        selecionada={colecao}
+        onEscolher={(id) => { setColecao(id); setFicha(null); }}
+        onMudou={() => { carregarColecoes(); load(true); }}
+        onClose={() => setFicha(null)}
+      />
+
+      <ColecoesDaPecaSheet
+        peca={colecoesDe}
+        colecoes={colecoes}
+        onCriada={carregarColecoes}
+        onClose={() => setColecoesDe(null)}
+        onSalvo={() => { setColecoesDe(null); carregarColecoes(); load(true); }}
+      />
+
+      {/* Mais ações */}
+      <Modal visible={!!menuDe} transparent animationType="fade" onRequestClose={() => setMenuDe(null)}>
+        <TouchableOpacity activeOpacity={1} onPress={() => setMenuDe(null)} className="flex-1 bg-black/60 justify-end">
+          <View className="bg-background rounded-t-card border-t-2 border-ink p-4 pb-8">
+            <Text className="text-ink text-xl font-display-bold px-1" numberOfLines={1}>{menuDe?.name}</Text>
+            {menuDe ? (
+              [
+                { icone: 'package-variant-plus', rotulo: 'Chegou peça (entrada)', acao: () => abrirMovimento(menuDe, 'entrada') },
+                { icone: 'bookmark-outline', rotulo: 'Reservar para alguém', acao: () => abrirMovimento(menuDe, 'reserva') },
+                ...((menuDe.reserved_quantity ?? 0) > 0
+                  ? [{ icone: 'bookmark-off-outline', rotulo: 'Desfazer reserva', acao: () => abrirMovimento(menuDe, 'liberacao') }]
+                  : []),
+                { icone: 'counter', rotulo: 'Corrigir contagem', acao: () => abrirMovimento(menuDe, 'ajuste') },
+                { icone: 'package-variant-remove', rotulo: 'Perda ou avaria', acao: () => abrirMovimento(menuDe, 'perda') },
+                { icone: 'keyboard-return', rotulo: 'Devolução', acao: () => abrirMovimento(menuDe, 'devolucao') },
+                {
+                  icone: 'folder-multiple-outline',
+                  rotulo: 'Coleções',
+                  acao: () => { const m = menuDe; setMenuDe(null); setColecoesDe(m); },
+                },
+                {
+                  icone: 'history',
+                  rotulo: 'Histórico da peça',
+                  acao: () => { const m = menuDe; setMenuDe(null); navigation.navigate('HistoricoEstoque', { lookId: m.id, nome: m.name }); },
+                },
+                ...(menuDe.status === 'active' || menuDe.status === 'draft'
+                  ? [{
+                    icone: menuDe.status === 'active' ? 'pause-circle-outline' : 'play-circle-outline',
+                    rotulo: menuDe.status === 'active' ? 'Pausar (tirar do feed)' : 'Reativar no feed',
+                    acao: () => alternarPausa(menuDe),
+                  }]
+                  : []),
+                { icone: 'trash-can-outline', rotulo: 'Apagar peça', acao: () => confirmarRemocao(menuDe), perigo: true },
+              ].map((op: any) => (
+                <TouchableOpacity
+                  key={op.rotulo}
+                  onPress={op.acao}
+                  accessibilityRole="button"
+                  className="min-h-12 flex-row items-center gap-3 px-1 border-b border-dotted border-ink-5"
+                >
+                  <MaterialCommunityIcons name={op.icone} size={22} color={op.perigo ? colors.danger : colors.ink.DEFAULT} />
+                  <Text className={`text-base font-sans-semibold ${op.perigo ? 'text-danger' : 'text-ink'}`}>{op.rotulo}</Text>
+                </TouchableOpacity>
+              ))
+            ) : null}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <MovimentoSheet
+        look={movimentando}
+        tipoInicial={tipoInicial}
+        onClose={() => setMovimentando(null)}
+        onDone={() => { setMovimentando(null); aposMudanca(); }}
+      />
     </View>
   );
 }

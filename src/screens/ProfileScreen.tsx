@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   ScrollView,
@@ -9,6 +9,7 @@ import {
   Alert,
 } from 'react-native';
 import Text from '../components/Text';
+import RolagemHorizontal from '../components/RolagemHorizontal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -23,6 +24,7 @@ import { updateMyProfile } from '../lib/profile';
 import { enviarFoto, erroDeUpload, escolherFotos } from '../lib/media';
 import api from '../lib/api';
 import { supabase } from '../lib/supabase';
+import { souAdmin } from '../lib/admin';
 import { colors } from '../theme/colors';
 import { MeterBar, SectionHeader, SectionTitle, MenuButton } from '../components/PanelKit';
 import Button from '../components/Button';
@@ -88,6 +90,8 @@ export default function ProfileScreen(): React.ReactElement {
   const [vitrine, setVitrine] = useState<LookResponse[]>([]);
   const [affinity, setAffinity] = useState<CategoryAffinityResponse[]>([]);
   const [trocandoFoto, setTrocandoFoto] = useState(false);
+  const [ehAdmin, setEhAdmin] = useState(false);
+  useEffect(() => { souAdmin().then(setEhAdmin); }, []);
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
 
   const loadAccount = useCallback(async () => {
@@ -266,9 +270,7 @@ export default function ProfileScreen(): React.ReactElement {
             onAction={() => navigation.navigate('Salvos')}
           />
           {vitrine.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
+            <RolagemHorizontal
               contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
             >
               {vitrine.slice(0, MAX_VITRINE).map((peca) => (
@@ -289,7 +291,7 @@ export default function ProfileScreen(): React.ReactElement {
                   <Text className="text-ink-4 text-xs font-mono">{refDaPeca(peca.id)}</Text>
                 </TouchableOpacity>
               ))}
-            </ScrollView>
+            </RolagemHorizontal>
           ) : (
             <Text className="text-ink-3 text-lg font-display-italic px-5">
               Salve peças no catálogo para montar sua coleção.
@@ -365,6 +367,14 @@ export default function ProfileScreen(): React.ReactElement {
               />
             </>
           )}
+
+          {/* Só para o admin — quem decide é o servidor (GET /api/admin/me) */}
+          {ehAdmin ? (
+            <>
+              <SectionTitle title="Lookly" />
+              <MenuButton icon="shield-checkmark-outline" label="Administração" onPress={() => navigation.navigate('Admin')} />
+            </>
+          ) : null}
 
           <SectionTitle title="Preferências do app" />
 
