@@ -246,7 +246,7 @@ export default function ImportProductsScreen(): React.ReactElement {
               </Text>
               <Button variant="secondary" label="Exportar catálogo (.xlsx)" icon="share-outline" onPress={exportar} loading={exportando} />
               {Platform.OS !== 'web' ? (
-                <Text className="text-ink-4 text-sm font-display-italic mt-2">No app, a exportação abre pelo site.</Text>
+                <Text className="text-ink-4 text-sm font-sans mt-2">No app, a exportação abre pelo site.</Text>
               ) : null}
             </View>
           </>
@@ -352,7 +352,7 @@ export default function ImportProductsScreen(): React.ReactElement {
                   Essas linhas ficam de fora. Corrija na planilha e envie de novo quando quiser.
                 </Text>
                 {linhasComErro.slice(0, MAX_LISTA).map((l) => (
-                  <View key={l.linha} className="border-t border-dotted border-ink-5 py-2">
+                  <View key={l.linha} className="border-t border-surface-5 py-2">
                     <Text className="text-ink text-sm font-sans-bold">
                       Linha {l.linha}
                       {typeof l.dados.name === 'string' ? ` · ${l.dados.name}` : ''}
@@ -411,7 +411,7 @@ export default function ImportProductsScreen(): React.ReactElement {
           <View className="bg-surface rounded-card border border-surface-5 p-6 items-center">
             <MaterialCommunityIcons name="progress-upload" size={48} color={colors.ink.DEFAULT} />
             <Text className="text-ink text-xl font-display-bold mt-3 text-center">{progresso || 'Preparando…'}</Text>
-            <Text className="text-ink-4 text-base font-display-italic mt-1 text-center">
+            <Text className="text-ink-4 text-base font-sans mt-1 text-center">
               Não feche esta tela até terminar.
             </Text>
           </View>
@@ -471,7 +471,7 @@ function Passo({ numero, titulo, children }: { numero: string; titulo: string; c
   return (
     <View className="bg-surface rounded-card border border-surface-5 p-4">
       <View className="flex-row items-center gap-3 mb-2">
-        <View className="w-9 h-9 rounded-lg bg-ink items-center justify-center">
+        <View className="w-9 h-9 rounded-full bg-ink items-center justify-center">
           <Text className="text-signal text-lg font-display-bold">{numero}</Text>
         </View>
         <Text className="text-ink text-xl font-display-bold">{titulo}</Text>

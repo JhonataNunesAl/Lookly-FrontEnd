@@ -166,7 +166,7 @@ export default function AddProductScreen(): React.ReactElement {
           {/* Fotos: a primeira é a capa */}
           <View>
             <Text className="text-ink text-base font-display-bold">Fotos da peça</Text>
-            <Text className="text-ink-4 text-sm font-display-italic mb-3">
+            <Text className="text-ink-4 text-sm font-sans mb-3">
               De 1 a {MAX_FOTOS}. A primeira é a capa que aparece no feed.
             </Text>
 
@@ -308,11 +308,11 @@ export default function AddProductScreen(): React.ReactElement {
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativa }}
                     className={`min-h-12 px-4 flex-row items-center justify-center gap-1.5 ${
-                      ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'
+                      ativa ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'
                     }`}
                   >
                     {ativa && <MaterialCommunityIcons name="check" size={18} color={colors.white} />}
-                    <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-display-italic'}`}>
+                    <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans'}`}>
                       {c.rotulo}
                     </Text>
                   </TouchableOpacity>
@@ -334,11 +334,11 @@ export default function AddProductScreen(): React.ReactElement {
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativa }}
                     className={`min-h-12 px-4 flex-row items-center justify-center gap-1.5 ${
-                      ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'
+                      ativa ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'
                     }`}
                   >
                     {ativa && <MaterialCommunityIcons name="check" size={18} color={colors.white} />}
-                    <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-display-italic'}`}>
+                    <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans'}`}>
                       {cat.name}
                     </Text>
                   </TouchableOpacity>
@@ -353,7 +353,7 @@ export default function AddProductScreen(): React.ReactElement {
           {/* Tamanhos — alimentam o filtro de tamanho da busca */}
           <View>
             <Text className="text-ink text-base font-display-bold">Tamanhos disponíveis</Text>
-            <Text className="text-ink-4 text-sm font-display-italic mb-2">
+            <Text className="text-ink-4 text-sm font-sans mb-2">
               Opcional, mas sem isso a peça não aparece quando alguém filtra por tamanho.
             </Text>
             <SeletorTamanhos selecionados={tamanhos} onChange={setTamanhos} />

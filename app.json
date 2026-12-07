@@ -15,10 +15,20 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F3E9D2"
+        "backgroundColor": "#EEEEEE"
       },
       "package": "com.lookly.lookerStyle",
       "versionCode": 2
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Lookly",
+      "shortName": "Lookly",
+      "lang": "pt-BR",
+      "description": "Moda de lojas independentes, reunida em uma vitrine só.",
+      "themeColor": "#1D1616",
+      "backgroundColor": "#EEEEEE"
     },
     "plugins": [
       "expo-font",
@@ -26,7 +36,7 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "backgroundColor": "#F3E9D2",
+          "backgroundColor": "#EEEEEE",
           "imageWidth": 200
         }
       ]

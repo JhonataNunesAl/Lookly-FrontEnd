@@ -24,7 +24,6 @@ import { fetchCategories } from '../lib/categories';
 import { contar, partesDoPreco } from '../utils/format';
 import Toast from '../components/Toast';
 import PecaFoto from '../components/PecaFoto';
-import { refDaPeca } from '../components/PecaRow';
 import ProductDetailSheet from '../components/ProductDetailSheet';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
@@ -296,7 +295,7 @@ export default function FeedScreen(): React.ReactElement {
   if (error) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-8">
-        <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
           <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
         </View>
         <Text className="text-ink text-2xl font-display-bold text-center">Não foi possível carregar</Text>
@@ -315,7 +314,7 @@ export default function FeedScreen(): React.ReactElement {
   if (!current) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-8">
-        <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
           <Ionicons name="checkmark" size={36} color={colors.signal.DEFAULT} />
         </View>
         <Text className="text-ink text-2xl font-display-bold text-center">Você viu todas as peças</Text>
@@ -330,10 +329,10 @@ export default function FeedScreen(): React.ReactElement {
   }
 
   // ── Main feed ─────────────────────────────────────────────────────────────
-  // Uma página de catálogo por peça: cabeçalho de papel com o nome da casa e as
-  // categorias, a foto numa moldura vermelha com o selo de preço pousado no
-  // canto, a legenda (nome em serifa, código de item, categoria) e três fichas
-  // de pedido — passar, curtir, salvar.
+  // Modo de deslizar do APP: uma peça por vez. Cabeçalho com a marca e as
+  // categorias, a foto em tela quase cheia sem moldura, a legenda (nome, preço,
+  // categoria) e três ações — passar, curtir, salvar. O site não usa este
+  // modo: lá a vitrine é uma grade (FeedScreen.web.tsx).
 
   return (
     <View className="flex-1 bg-background">
@@ -349,9 +348,9 @@ export default function FeedScreen(): React.ReactElement {
             onPress={() => setDetailLook(current)}
             accessibilityRole="button"
             accessibilityLabel="Ver detalhes da peça"
-            className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
+            className="w-12 h-12 rounded-full border border-ink-5 items-center justify-center"
           >
-            <Ionicons name="information" size={24} color={colors.white} />
+            <Ionicons name="information" size={24} color={colors.ink.DEFAULT} />
           </TouchableOpacity>
         </View>
 
@@ -369,7 +368,7 @@ export default function FeedScreen(): React.ReactElement {
                   activeOpacity={0.85}
                   accessibilityRole="button"
                   accessibilityState={{ selected: ativa }}
-                  className={`min-h-12 px-4 rounded-lg border-2 border-ink justify-center ${ativa ? 'bg-ink' : 'bg-surface'}`}
+                  className={`min-h-12 px-4 rounded-full border border-ink justify-center ${ativa ? 'bg-ink' : 'bg-surface'}`}
                 >
                   <Text className={`text-sm font-sans-bold ${ativa ? 'text-white' : 'text-ink'}`}>
                     {cat.name}
@@ -379,13 +378,13 @@ export default function FeedScreen(): React.ReactElement {
             })}
           </RolagemHorizontal>
         )}
-        <View className="h-[5px] border-t-2 border-b border-ink" />
+        <View className="h-px bg-surface-5" />
       </SafeAreaView>
 
-      {/* Página: foto emoldurada + selo de preço */}
+      {/* Página: a foto da peça, sem moldura */}
       <View className="flex-1 px-4 pt-3">
-        <View className="flex-1 border-2 border-seal p-1 bg-surface">
-          <View className="flex-1 border border-ink overflow-hidden bg-surface-3">
+        <View className="flex-1">
+          <View className="flex-1 rounded-lg overflow-hidden bg-surface-3">
             {queue[1]?.photos?.[0] && (
               <View style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
                 <PecaFoto uri={queue[1].photos[0]} className="flex-1" />
@@ -410,7 +409,7 @@ export default function FeedScreen(): React.ReactElement {
             >
               <PecaFoto uri={current.photos[0]} className="flex-1" />
 
-              {/* Carimbos de arrasto — a tela anima a opacidade, a aparência mora no componente */}
+              {/* Etiquetas de arrasto — a tela anima a opacidade, a aparência mora no componente */}
               <Animated.View style={{ opacity: likeOpacity }} className="absolute top-6 left-4">
                 <SwipeStamp action="like" />
               </Animated.View>
@@ -422,7 +421,7 @@ export default function FeedScreen(): React.ReactElement {
 
             {dica && (
               <View pointerEvents="none" className="absolute bottom-4 left-0 right-0 items-center">
-                <View className="flex-row items-center gap-3 bg-surface border-2 border-ink rounded-lg px-4 min-h-12">
+                <View className="flex-row items-center gap-3 bg-surface border border-ink rounded-full px-4 min-h-12">
                   <Ionicons name="arrow-back" size={20} color={colors.ink.DEFAULT} />
                   <Text className="text-ink text-sm font-sans-bold">Passar</Text>
                   <View className="w-px h-5 bg-ink" />
@@ -434,23 +433,6 @@ export default function FeedScreen(): React.ReactElement {
           </View>
         </View>
 
-        {/* Selo de preço pousado no canto da moldura */}
-        <Animated.View
-          pointerEvents="none"
-          className="absolute -bottom-5 right-6 w-24 h-24 rounded-full bg-seal border-2 border-surface items-center justify-center"
-          style={{ opacity: infoAnim, transform: [{ rotate: '-8deg' }] }}
-        >
-          {preco ? (
-            <>
-              <Text className="text-white text-xs font-sans-semibold">só R$</Text>
-              <Text className="text-white text-xl font-display-black">
-                {preco.inteiro},{preco.centavos}
-              </Text>
-            </>
-          ) : (
-            <Text className="text-white text-sm font-sans-bold text-center px-2">Sob consulta</Text>
-          )}
-        </Animated.View>
       </View>
 
       {/* Legenda: toque abre o detalhe */}
@@ -465,21 +447,23 @@ export default function FeedScreen(): React.ReactElement {
           onPress={() => setDetailLook(current)}
           accessibilityRole="button"
           accessibilityLabel={`${current.name}. Ver detalhes`}
-          className="px-5 pt-4 pb-2 pr-32"
+          className="px-5 pt-4 pb-2"
         >
-          <Text className="text-ink text-2xl font-display-bold" numberOfLines={2}>
-            {current.name}
-          </Text>
-          <Text className="text-ink-4 text-sm font-mono mt-0.5" numberOfLines={1}>
-            {refDaPeca(current.id)}
-          </Text>
-          <Text className="text-ink-3 text-base font-display-italic" numberOfLines={1}>
+          <View className="flex-row items-baseline justify-between gap-3">
+            <Text className="flex-1 text-ink text-xl font-display-bold" numberOfLines={2}>
+              {current.name}
+            </Text>
+            <Text className="text-ink text-xl font-display-bold">
+              {preco ? `R$ ${preco.inteiro},${preco.centavos}` : 'Sob consulta'}
+            </Text>
+          </View>
+          <Text className="text-ink-4 text-sm font-sans mt-0.5" numberOfLines={1}>
             {[nomeCategoria, contar(current.likes_count, 'curtida', 'curtidas')].filter(Boolean).join(' · ')}
           </Text>
         </TouchableOpacity>
       </Animated.View>
 
-      {/* Fichas de ação */}
+      {/* Ações */}
       <View className="flex-row gap-2 px-4 pt-2 pb-3">
         <SwipeActionButton action="skip" onPress={handleAction} />
         <SwipeActionButton action="like" onPress={handleAction} />

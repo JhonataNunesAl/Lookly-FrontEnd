@@ -98,11 +98,11 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
     <Modal visible={!!look} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <View className="flex-1 bg-black/60 justify-end">
-          <View className="bg-background rounded-t-card border-t-2 border-ink max-h-[92%]">
+          <View className="bg-background rounded-t-hero max-h-[92%]">
             <View className="flex-row items-center px-5 pt-4 pb-2 gap-3">
               <View className="flex-1">
                 <Text className="text-ink text-xl font-display-bold">Movimentar estoque</Text>
-                <Text className="text-ink-4 text-sm font-display-italic" numberOfLines={1}>{look?.name}</Text>
+                <Text className="text-ink-4 text-sm font-sans" numberOfLines={1}>{look?.name}</Text>
               </View>
               <Button variant="icon" icon="close" accessibilityLabel="Fechar" onPress={onClose} />
             </View>
@@ -134,7 +134,7 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
                         onPress={() => escolher(t)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: ativo }}
-                        className={`min-h-12 px-3 flex-row items-center gap-1.5 ${ativo ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+                        className={`rounded-full min-h-12 px-3 flex-row items-center gap-1.5 ${ativo ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
                       >
                         <MaterialCommunityIcons name={MOVIMENTOS[t].icone} size={18} color={ativo ? colors.white : colors.ink[4]} />
                         <Text className={`text-sm ${ativo ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>
@@ -144,7 +144,7 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
                     );
                   })}
                 </View>
-                <Text className="text-ink-4 text-sm font-display-italic mt-2">{info.dica}</Text>
+                <Text className="text-ink-4 text-sm font-sans mt-2">{info.dica}</Text>
               </View>
 
               {/* Quantidade */}
@@ -156,7 +156,7 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
                   <TouchableOpacity
                     accessibilityLabel="Diminuir"
                     onPress={() => setQtd(String(Math.max(tipo === 'ajuste' ? 0 : 1, n - 1)))}
-                    className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
+                    className="w-12 h-12 rounded-full bg-ink items-center justify-center"
                   >
                     <Ionicons name="remove" size={22} color={colors.white} />
                   </TouchableOpacity>
@@ -170,12 +170,12 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
                   <TouchableOpacity
                     accessibilityLabel="Aumentar"
                     onPress={() => setQtd(String(n + 1))}
-                    className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
+                    className="w-12 h-12 rounded-full bg-ink items-center justify-center"
                   >
                     <Ionicons name="add" size={22} color={colors.white} />
                   </TouchableOpacity>
                   {limite != null ? (
-                    <Text className="text-ink-4 text-sm font-display-italic flex-1">máximo {limite}</Text>
+                    <Text className="text-ink-4 text-sm font-sans flex-1">máximo {limite}</Text>
                   ) : null}
                 </View>
               </View>
@@ -201,7 +201,7 @@ export default function MovimentoSheet({ look, tipoInicial, onClose, onDone }: P
                             onPress={() => setCanal(c.id)}
                             accessibilityRole="button"
                             accessibilityState={{ selected: ativo }}
-                            className={`min-h-12 px-3 justify-center ${ativo ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+                            className={`rounded-full min-h-12 px-3 justify-center ${ativo ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
                           >
                             <Text className={`text-sm ${ativo ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>{c.rotulo}</Text>
                           </TouchableOpacity>

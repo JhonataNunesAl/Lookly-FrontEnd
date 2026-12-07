@@ -55,7 +55,7 @@ function ResumoRepasse({ v }: { v: VendaApp }) {
         valor={taxa > 0 ? `− ${formatarMoeda(taxa, true)}` : formatarMoeda(0, true)}
       />
       <Linha rotulo="Tarifa do Mercado Pago" valor={tarifa > 0 ? `− ${formatarMoeda(tarifa, true)}` : '—'} />
-      <View className="border-t border-dotted border-ink-5 mt-1 pt-1">
+      <View className="border-t border-surface-5 mt-1 pt-1">
         <Linha rotulo={pago ? 'Repassado para você' : 'Você recebe'} valor={formatarMoeda(v.net_total, true)} forte />
       </View>
     </View>
@@ -136,7 +136,7 @@ export default function VendasScreen(): React.ReactElement {
         ))}
       </View>
 
-      <View className="mt-3 border-t border-dotted border-ink-5 pt-3 flex-row gap-3">
+      <View className="mt-3 border-t border-surface-5 pt-3 flex-row gap-3">
         <MaterialCommunityIcons name="map-marker-outline" size={20} color={colors.ink[4]} />
         <Text className="text-ink-3 text-sm font-sans-medium flex-1">{endereco(v.shipping_address) || 'Endereço não informado'}</Text>
         <Text className="text-seal text-lg font-display-bold">{formatarMoeda(v.total, true)}</Text>
@@ -183,7 +183,7 @@ export default function VendasScreen(): React.ReactElement {
               onPress={() => setAba(a)}
               accessibilityRole="button"
               accessibilityState={{ selected: ativa }}
-              className={`flex-1 min-h-11 items-center justify-center ${ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+              className={`rounded-full flex-1 min-h-11 items-center justify-center ${ativa ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
             >
               <Text className={`text-sm ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>
                 {a === 'todos' ? 'Todas' : ENVIO[a]}{n != null ? ` ${n}` : ''}
@@ -208,7 +208,7 @@ export default function VendasScreen(): React.ReactElement {
           <Text className="text-ink text-xl font-display-bold text-center mt-3">
             {aba === 'pending' ? 'Nada para enviar agora' : 'Nenhum pedido aqui'}
           </Text>
-          <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+          <Text className="text-ink-4 text-base font-sans text-center mt-1">
             Quando alguém comprar uma peça sua pelo app e o pagamento for aprovado, o pedido aparece aqui.
           </Text>
         </View>

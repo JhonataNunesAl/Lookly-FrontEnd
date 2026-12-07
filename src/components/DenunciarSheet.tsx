@@ -77,14 +77,14 @@ export default function DenunciarSheet({ alvo, onClose }: DenunciarSheetProps): 
         <TouchableOpacity activeOpacity={1} onPress={onClose} accessible={false} className="flex-1" />
 
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <SafeAreaView edges={['bottom']} className="bg-background border-t-2 border-ink" style={{ maxHeight: '90%' }}>
+          <SafeAreaView edges={['bottom']} className="bg-background rounded-t-hero" style={{ maxHeight: '90%' }}>
             {/* Cabeçalho */}
             <View className="flex-row items-center px-4 min-h-16">
               <View className="flex-1">
                 <Text className="text-ink text-2xl font-display-bold">
                   {ehLoja ? 'Denunciar loja' : 'Denunciar peça'}
                 </Text>
-                <Text className="text-ink-3 text-base font-display-italic" numberOfLines={1}>
+                <Text className="text-ink-3 text-base font-sans" numberOfLines={1}>
                   {alvo?.nome ?? ''}
                 </Text>
               </View>
@@ -97,11 +97,11 @@ export default function DenunciarSheet({ alvo, onClose }: DenunciarSheetProps): 
                 <MaterialCommunityIcons name="close" size={26} color={colors.ink.DEFAULT} />
               </TouchableOpacity>
             </View>
-            <View className="h-[5px] border-t-2 border-b border-ink" />
+            <View className="h-px bg-surface-5" />
 
             {aviso ? (
               <View className="px-6 py-8 items-center">
-                <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+                <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
                   <MaterialCommunityIcons name="check-bold" size={32} color={colors.white} />
                 </View>
                 <Text className="text-ink text-lg font-display-bold text-center">{aviso}</Text>
@@ -126,7 +126,7 @@ export default function DenunciarSheet({ alvo, onClose }: DenunciarSheetProps): 
                           onPress={() => { setMotivo(m.id); setErro(null); }}
                           accessibilityRole="radio"
                           accessibilityState={{ selected: ativo }}
-                          className="flex-row items-center min-h-14 gap-3 border-b border-dotted border-ink-5"
+                          className="flex-row items-center min-h-14 gap-3 border-b border-surface-5"
                         >
                           <MaterialCommunityIcons
                             name={ativo ? 'radiobox-marked' : 'radiobox-blank'}
@@ -137,7 +137,7 @@ export default function DenunciarSheet({ alvo, onClose }: DenunciarSheetProps): 
                             <Text className={`text-base ${ativo ? 'text-ink font-sans-bold' : 'text-ink-3 font-sans-medium'}`}>
                               {m.rotulo}
                             </Text>
-                            <Text className="text-ink-4 text-sm font-display-italic">{m.dica}</Text>
+                            <Text className="text-ink-4 text-sm font-sans">{m.dica}</Text>
                           </View>
                         </TouchableOpacity>
                       );
@@ -165,7 +165,7 @@ export default function DenunciarSheet({ alvo, onClose }: DenunciarSheetProps): 
                 </ScrollView>
 
                 {/* Rodapé fixo */}
-                <View className="flex-row gap-3 px-4 pt-3 pb-3 border-t border-ink">
+                <View className="flex-row gap-3 px-4 pt-3 pb-3 border-t border-surface-5">
                   <View className="flex-1">
                     <Button variant="secondary" label="Cancelar" onPress={onClose} disabled={enviando} />
                   </View>

@@ -110,8 +110,8 @@ export default function WishlistScreen(): React.ReactElement {
           accessibilityLabel={`Remover ${item.name} dos salvos`}
           className="w-12 h-12 -mt-2 -mr-2 items-center justify-center"
         >
-          <View className="w-9 h-9 rounded-lg bg-ink items-center justify-center">
-            <Ionicons name="close" size={20} color={colors.white} />
+          <View className="w-9 h-9 rounded-full border border-ink-5 items-center justify-center">
+            <Ionicons name="close" size={20} color={colors.ink.DEFAULT} />
           </View>
         </TouchableOpacity>
       }
@@ -137,7 +137,7 @@ export default function WishlistScreen(): React.ReactElement {
         </View>
       ) : error ? (
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
             <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
           </View>
           <Text className="text-ink text-xl font-display-bold text-center">Não foi possível carregar</Text>
@@ -147,7 +147,7 @@ export default function WishlistScreen(): React.ReactElement {
         </View>
       ) : items.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
             <Ionicons name="bookmark-outline" size={32} color={colors.signal.DEFAULT} />
           </View>
           <Text className="text-ink text-2xl font-display-bold text-center">Nenhuma peça salva</Text>

@@ -110,10 +110,10 @@ export default function TutorialImportacao({
           <Text className="flex-1 text-ink text-2xl font-display-bold">Como funciona</Text>
           <Button variant="icon" icon="close" accessibilityLabel="Fechar o passo a passo" onPress={fechar} />
         </View>
-        <View className="h-[5px] border-t-2 border-b border-ink" />
+        <View className="h-px bg-surface-5" />
 
         <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-          <View className="w-14 h-14 rounded-lg bg-ink items-center justify-center">
+          <View className="w-14 h-14 rounded-full bg-ink items-center justify-center">
             <MaterialCommunityIcons name={atual.icone} size={30} color={colors.signal.DEFAULT} />
           </View>
           <Text className="text-ink text-2xl font-display-bold">{atual.titulo}</Text>

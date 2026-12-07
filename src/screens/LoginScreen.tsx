@@ -24,7 +24,7 @@ import Button from '../components/Button';
  *  O papel real que autoriza vem do servidor — ver handleLogin. */
 type UserRole = 'user' | 'company';
 
-export default function LoginScreen(): React.ReactElement {
+export default function LoginScreen({ route }: { route?: { params?: { voltar?: boolean } } }): React.ReactElement {
   const [role, setRole] = useState<UserRole>('user');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,7 +59,12 @@ export default function LoginScreen(): React.ReactElement {
 
       // Papel resolvido no servidor — decide para qual dashboard ir.
       const { data: profile } = await api.get<ProfileResponse>('/profiles/me');
-      navigation.replace(profile.is_seller ? 'MainBusiness' : 'MainUser');
+      // Site: quem veio de uma página (ex.: tentou comprar) volta para ela.
+      if (Platform.OS === 'web' && route?.params?.voltar && navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.replace(profile.is_seller ? 'MainBusiness' : 'MainUser');
+      }
     } catch {
       // Sessão criada mas o backend não respondeu (offline, IP errado, perfil
       // ainda não provisionado). Não deixa a pessoa presa na tela de login.
@@ -90,18 +95,17 @@ export default function LoginScreen(): React.ReactElement {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1 }}
         >
-          {/* Capa do catálogo: nome da casa em serifa, filete duplo e a promessa */}
+          {/* Marca e a promessa, sem enfeite */}
           <SafeAreaView edges={['top']} className="bg-background">
-            <View className="px-6 pt-10 pb-6 items-center">
-              <View className="w-16 h-16 rounded-full border-2 border-seal bg-surface items-center justify-center mb-4">
-                <Ionicons name="book" size={30} color={colors.seal.DEFAULT} />
-              </View>
-              <Text className="text-ink text-display font-display-black">Lookly</Text>
-              <View className="self-stretch h-[5px] border-t-2 border-b border-ink mt-3 mb-3" />
-              <Text className="text-ink-3 text-xl font-display-italic text-center">
+            <View className="px-6 pt-12 pb-4 items-center">
+              {/* No site a marca já está no cabeçalho: aqui o título é a tarefa */}
+              <Text className="text-ink text-display font-display-black" accessibilityRole="header">
+                {Platform.OS === 'web' ? 'Entrar' : 'Lookly'}
+              </Text>
+              <Text className="text-ink-3 text-lg font-sans text-center mt-2">
                 {role === 'user'
-                  ? 'O catálogo de moda que você folheia com o dedo.'
-                  : 'Publique suas peças no catálogo e acompanhe sua loja.'}
+                  ? 'Moda que combina com você, peça por peça.'
+                  : 'Publique suas peças e acompanhe sua loja.'}
               </Text>
             </View>
           </SafeAreaView>
@@ -120,7 +124,7 @@ export default function LoginScreen(): React.ReactElement {
                     onPress={() => setRole(op.id)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativo }}
-                    className={`flex-1 h-14 rounded-card flex-row items-center justify-center gap-2 border-2 border-ink ${
+                    className={`flex-1 h-14 rounded-full flex-row items-center justify-center gap-2 border border-ink ${
                       ativo ? 'bg-ink' : 'bg-surface'
                     }`}
                   >
@@ -134,7 +138,7 @@ export default function LoginScreen(): React.ReactElement {
             </View>
 
             <Text className="text-ink text-sm font-sans-bold mb-2">E-mail</Text>
-            <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-14 mb-4">
+            <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-14 mb-4">
               <Ionicons name="mail-outline" size={20} color={colors.ink[4]} />
               <TextInput
                 className="flex-1 ml-3 text-ink text-base font-sans-medium"
@@ -149,7 +153,7 @@ export default function LoginScreen(): React.ReactElement {
             </View>
 
             <Text className="text-ink text-sm font-sans-bold mb-2">Senha</Text>
-            <View className="bg-surface border border-b-2 border-surface-5 border-b-ink pl-4 flex-row items-center h-14">
+            <View className="bg-surface border rounded-lg border-ink-5 pl-4 flex-row items-center h-14">
               <Ionicons name="lock-closed-outline" size={20} color={colors.ink[4]} />
               <TextInput
                 className="flex-1 ml-3 text-ink text-base font-sans-medium"

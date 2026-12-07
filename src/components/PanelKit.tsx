@@ -9,8 +9,8 @@ import { colors } from '../theme/colors';
 
 /**
  * Blocos compartilhados pelas telas de painel (perfil do usuário, perfil da
- * marca e insights), na linguagem de catálogo: números em serifa, títulos de
- * seção com filete vermelho, pictogramas em quadrados de tinta.
+ * marca e insights): números em peso forte, títulos de seção simples e
+ * pictogramas em círculos discretos.
  */
 
 // ─── Número-chave ─────────────────────────────────────────────────────────────
@@ -23,14 +23,14 @@ interface StatTileProps {
 }
 
 /**
- * Um número que se lê sozinho, em serifa — a hierarquia vem do contraste de
- * tamanho entre o número e o rótulo, não de cor extra.
+ * Um número que se lê sozinho — a hierarquia vem do contraste de tamanho entre
+ * o número e o rótulo, não de cor extra.
  */
 export function StatTile({ value, label, tone = 'ink' }: StatTileProps): React.ReactElement {
   const isInk = tone === 'ink';
   return (
     <View
-      className={`flex-1 rounded-card px-3 py-3 ${isInk ? 'bg-ink-2' : 'bg-surface'}`}
+      className={`flex-1 rounded-card px-3 py-3 ${isInk ? 'bg-ink' : 'bg-surface-2'}`}
     >
       <Text className={`text-3xl font-display-bold ${isInk ? 'text-signal' : 'text-ink'}`}>
         {value}
@@ -51,21 +51,18 @@ interface StatBoardProps {
 }
 
 /**
- * Ficha de dados: um número por linha, rótulo à esquerda, valor em serifa à
- * direita, ligados por uma linha pontilhada como numa tabela de preços de
- * catálogo. Substitui a fileira de três cartões-métrica.
+ * Dados em lista: um número por linha, rótulo à esquerda e valor à direita,
+ * separados por filete fino. Substitui a fileira de três cartões-métrica.
  */
 export function StatBoard({ items, tone = 'ink' }: StatBoardProps): React.ReactElement {
   const isInk = tone === 'ink';
   return (
     <View>
       {items.map((it) => (
-        <View key={it.label} className="flex-row items-end min-h-14 py-2">
-          <Text className={`text-base font-sans-semibold ${isInk ? 'text-white' : 'text-ink-3'}`}>{it.label}</Text>
-          {/* Linha pontilhada de ficha: liga o rótulo ao valor */}
-          <View className={`flex-1 mx-2 mb-2 border-b border-dotted ${isInk ? 'border-white/60' : 'border-ink-5'}`} />
+        <View key={it.label} className={`flex-row items-center justify-between min-h-14 py-2 border-b ${isInk ? 'border-white/20' : 'border-surface-5'}`}>
+          <Text className={`flex-1 pr-3 text-base font-sans-medium ${isInk ? 'text-white' : 'text-ink-3'}`}>{it.label}</Text>
           <Text
-            className={`text-3xl font-display-bold ${isInk ? 'text-signal' : 'text-ink'}`}
+            className={`text-2xl font-display-bold ${isInk ? 'text-signal' : 'text-ink'}`}
             style={{ fontVariant: ['tabular-nums'] }}
           >
             {it.value}
@@ -76,7 +73,7 @@ export function StatBoard({ items, tone = 'ink' }: StatBoardProps): React.ReactE
   );
 }
 
-/** Faixa de tinta que avisa que os números da tela ainda são de exemplo. */
+/** Faixa preta que avisa que os números da tela ainda são de exemplo. */
 export function AmostraPlate(): React.ReactElement {
   return (
     <View className="bg-ink flex-row items-center gap-2 px-5 min-h-12">
@@ -99,8 +96,8 @@ interface MeterBarProps {
 }
 
 /**
- * Trilho de papel + preenchimento vermelho de selo. Uma cor só para todas as barras: as
- * categorias são nominais, então o comprimento já diz tudo. O número veste tinta.
+ * Trilho cinza + preenchimento vinho. Uma cor só para todas as barras: as
+ * categorias são nominais, então o comprimento já diz tudo. O número veste preto.
  */
 export function MeterBar({ label, pct, valueLabel }: MeterBarProps): React.ReactElement {
   return (
@@ -113,9 +110,9 @@ export function MeterBar({ label, pct, valueLabel }: MeterBarProps): React.React
           {valueLabel ?? `${pct}%`}
         </Text>
       </View>
-      <View className="h-2 rounded-sm bg-surface-4 overflow-hidden">
+      <View className="h-2 rounded-full bg-surface-4 overflow-hidden">
         {/* Mínimo de 2% para a barra não sumir quando o valor é quase zero */}
-        <View className="h-full rounded-sm bg-seal" style={{ width: `${Math.max(pct, 2)}%` }} />
+        <View className="h-full rounded-full bg-seal" style={{ width: `${Math.max(pct, 2)}%` }} />
       </View>
     </View>
   );
@@ -124,8 +121,7 @@ export function MeterBar({ label, pct, valueLabel }: MeterBarProps): React.React
 // ─── Títulos ──────────────────────────────────────────────────────────────────
 
 /**
- * Título de seção de catálogo: nome em serifa, um filete vermelho que se estica
- * até o canto e, se houver, a ação sublinhada à direita.
+ * Título de seção: nome em peso forte e, se houver, a ação sublinhada à direita.
  */
 export function SectionHeader({
   title, actionLabel, onAction,
@@ -136,8 +132,7 @@ export function SectionHeader({
 }): React.ReactElement {
   return (
     <View className="flex-row items-center px-4 min-h-12 mb-2 gap-3">
-      <Text className="text-ink text-xl font-display-bold">{title}</Text>
-      <View className="flex-1 h-[2px] bg-seal" />
+      <Text className="flex-1 text-ink text-xl font-display-bold" accessibilityRole="header">{title}</Text>
       {actionLabel && onAction ? (
         <TouchableOpacity
           onPress={onAction}
@@ -153,7 +148,7 @@ export function SectionHeader({
 
 export function SectionTitle({ title }: { title: string }): React.ReactElement {
   return (
-    <Text className="text-ink-3 text-lg font-display-italic mt-3 mb-1 ml-1">
+    <Text className="text-ink-3 text-base font-sans-semibold mt-3 mb-1 ml-1">
       {title}
     </Text>
   );
@@ -169,7 +164,7 @@ interface MenuButtonProps {
   destructive?: boolean;
 }
 
-/** Linha de menu: pictograma branco em quadrado preto (ou vermelho) + rótulo. */
+/** Linha de menu: pictograma em círculo cinza + rótulo. */
 export function MenuButton({
   icon, label, onPress, badge, destructive = false,
 }: MenuButtonProps): React.ReactElement {
@@ -181,18 +176,18 @@ export function MenuButton({
     >
       <View className="flex-row items-center gap-4">
         <View
-          className={`w-10 h-10 rounded-lg items-center justify-center ${
-            destructive ? 'bg-danger' : 'bg-ink'
+          className={`w-10 h-10 rounded-full items-center justify-center ${
+            destructive ? 'bg-seal-soft' : 'bg-surface-3'
           }`}
         >
-          <Ionicons name={icon} size={22} color={colors.white} />
+          <Ionicons name={icon} size={22} color={destructive ? colors.seal.DEFAULT : colors.ink.DEFAULT} />
         </View>
         <Text className={`${destructive ? 'text-danger' : 'text-ink'} text-base font-sans-semibold`}>{label}</Text>
       </View>
 
       <View className="flex-row items-center gap-2">
         {badge ? (
-          <View className="bg-seal rounded-md px-2 py-0.5 min-w-6 items-center">
+          <View className="bg-seal rounded-full px-2 py-0.5 min-w-6 items-center">
             <Text className="text-white text-xs font-sans-bold">{badge}</Text>
           </View>
         ) : null}

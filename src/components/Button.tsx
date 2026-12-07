@@ -1,25 +1,24 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
-  TouchableOpacity,
+  Platform,
+  Pressable,
 } from 'react-native';
 import Text from './Text';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
 /**
- * Botão único do app, na linguagem de catálogo: ficha de tinta escura com
- * rótulo em papel claro e, quando há ícone, o pictograma à esquerda. O vermelho
- * NÃO é cor de botão (é do selo de preço e da moldura) — ação é de tinta.
+ * Botão único do app: pílula de 48dp. Ação principal em vinho; as demais, só com
+ * filete. No site o botão escurece (vinho → preto) ao passar o mouse.
  *
- * Variantes: `primary` (tinta), `secondary` (papel com filete de tinta),
- * `danger` (vermelho — sair, remover, revogar) e `icon` (quadrado de tinta de
- * pictograma, 48dp). Toda tela usa isto em vez de montar um
- * CTA próprio.
+ * Variantes: `primary` (vinho cheio), `secondary` (filete, texto preto),
+ * `danger` (filete e texto vinho — sair, remover, revogar) e `icon` (círculo
+ * com filete e pictograma, 48dp). Toda tela usa isto em vez de montar um CTA
+ * próprio.
  *
- * Feedback de toque: encolhe ~3% ao pressionar e volta com mola (`Animated`
- * clássico, o mesmo do FeedScreen/ProductDetailSheet).
+ * Feedback de toque: encolhe ~3% ao pressionar e volta (`Animated` clássico).
  */
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'icon';
@@ -36,9 +35,6 @@ interface ButtonProps {
   /** Obrigatório em variant="icon" (não tem label visível para leitor de tela). */
   accessibilityLabel?: string;
 }
-
-/** Alvo mínimo do Material: 48dp. Faixas de ação usam 56dp. */
-const HEIGHT = 'h-14';
 
 function usePressScale() {
   const scale = useRef(new Animated.Value(1)).current;
@@ -58,57 +54,62 @@ export default function Button({
 }: ButtonProps): React.ReactElement {
   const isDisabled = disabled || loading;
   const { scale, onPressIn, onPressOut } = usePressScale();
+  const [hover, setHover] = useState(false);
+  // Hover só existe com mouse; no celular `onHoverIn` nunca dispara.
+  const hoverProps = Platform.OS === 'web'
+    ? { onHoverIn: () => setHover(true), onHoverOut: () => setHover(false) }
+    : {};
 
   if (variant === 'icon') {
     return (
       <Animated.View style={{ transform: [{ scale }] }}>
-        <TouchableOpacity
+        <Pressable
           onPress={onPress}
           onPressIn={onPressIn}
           onPressOut={onPressOut}
           disabled={isDisabled}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? label}
-          className={`w-12 h-12 rounded-lg bg-ink border-2 border-ink items-center justify-center ${isDisabled ? 'opacity-50' : ''}`}
+          {...hoverProps}
+          className={`w-12 h-12 rounded-full border border-ink-5 items-center justify-center ${hover ? 'bg-surface-3' : ''} ${isDisabled ? 'opacity-50' : ''}`}
         >
           {loading ? (
-            <ActivityIndicator color={colors.white} size="small" />
+            <ActivityIndicator color={colors.ink.DEFAULT} size="small" />
           ) : (
-            icon && <Ionicons name={icon} size={22} color={colors.white} />
+            icon && <Ionicons name={icon} size={22} color={colors.ink.DEFAULT} />
           )}
-        </TouchableOpacity>
+        </Pressable>
       </Animated.View>
     );
   }
 
   const tone =
     variant === 'danger'
-      ? { box: 'bg-danger border-2 border-danger', text: 'text-white', color: colors.white }
+      ? { box: `border border-seal ${hover ? 'bg-seal-soft' : ''}`, text: 'text-seal', color: colors.seal.DEFAULT }
       : variant === 'secondary'
-        ? { box: 'bg-surface border-2 border-ink', text: 'text-ink', color: colors.ink.DEFAULT }
-        : { box: 'bg-ink border-2 border-ink', text: 'text-white', color: colors.white };
+        ? { box: `border border-ink-5 ${hover ? 'border-ink bg-surface-3' : ''}`, text: 'text-ink', color: colors.ink.DEFAULT }
+        : { box: `border ${hover ? 'bg-ink border-ink' : 'bg-seal border-seal'}`, text: 'text-white', color: colors.white };
 
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <TouchableOpacity
+      <Pressable
         onPress={onPress}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         disabled={isDisabled}
-        activeOpacity={0.9}
         accessibilityRole="button"
-        className={`${HEIGHT} rounded-card flex-row items-center justify-center gap-3 px-5 ${tone.box} ${isDisabled ? 'opacity-50' : ''}`}
+        {...hoverProps}
+        className={`h-12 rounded-full flex-row items-center justify-center gap-2 px-6 ${tone.box} ${isDisabled ? 'opacity-50' : ''}`}
       >
         {loading ? (
           <ActivityIndicator color={tone.color} />
         ) : (
           <>
             {icon && <Ionicons name={icon} size={20} color={tone.color} />}
-            <Text className={`text-base font-sans-bold ${tone.text}`}>{label}</Text>
+            <Text className={`text-base font-sans-semibold ${tone.text}`}>{label}</Text>
           </>
         )}
-      </TouchableOpacity>
+      </Pressable>
     </Animated.View>
   );
 }

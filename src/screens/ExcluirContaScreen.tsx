@@ -114,7 +114,7 @@ export default function ExcluirContaScreen(): React.ReactElement {
                 <Text className="flex-1 text-ink-2 text-base">{linha}</Text>
               </View>
             ))}
-            <Text className="text-ink-4 text-sm font-display-italic mt-2">
+            <Text className="text-ink-4 text-sm font-sans mt-2">
               Contas com pedidos registrados não podem ser excluídas pelo app: fale com o suporte.
             </Text>
           </View>

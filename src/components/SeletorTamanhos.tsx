@@ -22,7 +22,7 @@ export default function SeletorTamanhos({ selecionados, onChange }: SeletorTaman
     <View className="gap-4">
       {GRUPOS_DE_TAMANHO.map((grupo) => (
         <View key={grupo.titulo}>
-          <Text className="text-ink-3 text-sm font-display-italic mb-1.5">{grupo.titulo}</Text>
+          <Text className="text-ink-3 text-sm font-sans mb-1.5">{grupo.titulo}</Text>
           <View className="flex-row flex-wrap gap-2">
             {grupo.itens.map((t) => {
               const ativo = selecionados.includes(t);
@@ -34,7 +34,7 @@ export default function SeletorTamanhos({ selecionados, onChange }: SeletorTaman
                   accessibilityLabel={`Tamanho ${t}`}
                   accessibilityState={{ selected: ativo }}
                   className={`min-w-12 min-h-12 px-3 items-center justify-center ${
-                    ativo ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'
+                    ativo ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'
                   }`}
                 >
                   <Text className={`text-base font-mono-bold ${ativo ? 'text-white' : 'text-ink-3'}`}>{t}</Text>

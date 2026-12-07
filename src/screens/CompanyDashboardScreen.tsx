@@ -112,7 +112,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
         <SafeAreaView edges={['top']} className="bg-background">
           <View className="px-5 pt-3 pb-3 flex-row items-center justify-between gap-3">
             <View className="flex-1">
-              <Text className="text-ink-3 text-base font-display-italic">Painel da loja</Text>
+              <Text className="text-ink-3 text-base font-sans">Painel da loja</Text>
               <Text className="text-ink text-3xl font-display-bold" numberOfLines={1}>
                 {loja?.store_name ?? 'Sua loja'}
               </Text>
@@ -128,7 +128,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
               })}
             />
           </View>
-          <View className="h-[5px] border-t-2 border-b border-ink" />
+          <View className="h-px bg-surface-5" />
         </SafeAreaView>
 
         {loading ? (
@@ -137,7 +137,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
           </View>
         ) : error ? (
           <View className="px-8 py-16 items-center">
-            <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+            <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
               <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
             </View>
             <Text className="text-ink text-xl font-display-bold text-center">Não foi possível carregar o painel</Text>
@@ -149,7 +149,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
           <View className="px-8 py-16 items-center">
             <MaterialCommunityIcons name="storefront-outline" size={64} color={colors.ink[5]} />
             <Text className="text-ink text-2xl font-display-bold text-center mt-3">A vitrine está vazia</Text>
-            <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+            <Text className="text-ink-4 text-base font-sans text-center mt-1">
               Publique a primeira peça e ela entra no feed de quem está folheando o catálogo.
             </Text>
             <View className="mt-6 self-stretch">
@@ -175,7 +175,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
             </View>
             {metricas ? (
               <View className="flex-row items-center px-5 mt-2 gap-3">
-                <Text className="text-ink-4 text-sm font-display-italic flex-1">
+                <Text className="text-ink-4 text-sm font-sans flex-1">
                   {delta == null ? 'Vendas no app e fora dele, somadas.' : `${formatarDelta(delta)} em relação aos 30 dias anteriores.`}
                 </Text>
                 <TouchableOpacity onPress={() => navigation.navigate('Vendas')} accessibilityRole="button" className="min-h-12 justify-center">
@@ -206,7 +206,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
                       <MaterialCommunityIcons name={p.icone} size={26} color={p.cor} />
                       <View className="flex-1">
                         <Text className="text-ink text-base font-sans-bold">{p.texto}</Text>
-                        <Text className="text-ink-4 text-sm font-display-italic">{p.dica}</Text>
+                        <Text className="text-ink-4 text-sm font-sans">{p.dica}</Text>
                       </View>
                       <Ionicons name="chevron-forward" size={18} color={colors.ink[5]} />
                     </TouchableOpacity>
@@ -220,7 +220,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
               <SectionHeader title="Mais procuradas" actionLabel="Ver insights" onAction={() => navigation.navigate('Insights')} />
               <View className="px-4 gap-y-2">
                 {destaques.length === 0 ? (
-                  <Text className="text-ink-4 text-base font-display-italic">
+                  <Text className="text-ink-4 text-base font-sans">
                     Ainda ninguém curtiu nem salvou suas peças. Quando isso acontecer, as mais procuradas aparecem aqui.
                   </Text>
                 ) : (
@@ -232,7 +232,7 @@ export default function CompanyDashboardScreen(): React.ReactElement {
                       </View>
                       <View className="flex-1">
                         <Text className="text-ink text-base font-display-bold" numberOfLines={1}>{p.name}</Text>
-                        <Text className="text-ink-3 text-sm font-display-italic">
+                        <Text className="text-ink-3 text-sm font-sans">
                           {contar(p.likes_count, 'curtida', 'curtidas')} · {contar(p.saves_count, 'salvo', 'salvos')}
                         </Text>
                       </View>

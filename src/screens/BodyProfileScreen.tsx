@@ -125,7 +125,7 @@ export default function BodyProfileScreen(): React.ReactElement {
               <View className="flex-row gap-x-4">
                 <View className="flex-1">
                   <Text className="text-ink text-sm font-sans-bold mb-2">Peso (kg)</Text>
-                  <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-14">
+                  <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-14">
                     <TextInput
                       className="flex-1 text-ink font-sans-medium"
                       placeholder="68.5"
@@ -138,7 +138,7 @@ export default function BodyProfileScreen(): React.ReactElement {
                 </View>
                 <View className="flex-1">
                   <Text className="text-ink text-sm font-sans-bold mb-2">Altura (cm)</Text>
-                  <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-14">
+                  <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-14">
                     <TextInput
                       className="flex-1 text-ink font-sans-medium"
                       placeholder="170"
@@ -155,7 +155,7 @@ export default function BodyProfileScreen(): React.ReactElement {
                 <Text className="text-ink text-sm font-sans-bold mb-2">
                   Medidas (opcional)
                 </Text>
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 py-3 h-24">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 py-3 h-24">
                   <TextInput
                     className="text-ink text-sm"
                     placeholder="Ex.: Busto 90cm, Cintura 70cm, Quadril 95cm"

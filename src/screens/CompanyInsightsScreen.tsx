@@ -89,9 +89,9 @@ export default function CompanyInsightsScreen(): React.ReactElement {
         <SafeAreaView edges={['top']} className="bg-background">
           <View className="px-5 pt-3 pb-3">
             <Text className="text-ink text-3xl font-display-bold">Insights</Text>
-            <Text className="text-ink-3 text-base font-display-italic">Vendas, giro do estoque e o que o público procura</Text>
+            <Text className="text-ink-3 text-base font-sans">Vendas, giro do estoque e o que o público procura</Text>
           </View>
-          <View className="h-[5px] border-t-2 border-b border-ink" />
+          <View className="h-px bg-surface-5" />
         </SafeAreaView>
 
         {loading ? (
@@ -100,7 +100,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
           </View>
         ) : error ? (
           <View className="px-8 py-16 items-center">
-            <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+            <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
               <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
             </View>
             <Text className="text-ink text-xl font-display-bold text-center">Não foi possível carregar os insights</Text>
@@ -112,7 +112,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
           <View className="px-8 py-16 items-center">
             <MaterialCommunityIcons name="abacus" size={64} color={colors.ink[5]} />
             <Text className="text-ink text-2xl font-display-bold text-center mt-3">Nada para medir ainda</Text>
-            <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+            <Text className="text-ink-4 text-base font-sans text-center mt-1">
               Os insights aparecem depois que você publicar peças e o público começar a curtir e salvar.
             </Text>
             <View className="mt-6 self-stretch">
@@ -132,7 +132,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
             ) : metricas ? (
               <PainelVendas m={metricas} />
             ) : (
-              <Text className="text-ink-4 text-base font-display-italic px-5 mt-3">
+              <Text className="text-ink-4 text-base font-sans px-5 mt-3">
                 Não foi possível carregar as vendas agora. Puxe para atualizar mais tarde.
               </Text>
             )}
@@ -150,7 +150,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
                 ]}
               />
             </View>
-            <Text className="text-ink-4 text-sm font-display-italic px-5 mt-2">
+            <Text className="text-ink-4 text-sm font-sans px-5 mt-2">
               Salvar é o gesto de quem quer comprar; quanto mais salvos por curtida, mais perto da compra.
             </Text>
 
@@ -159,7 +159,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
               <SectionHeader title="Peças que mais engajam" />
               <View className="mx-4 bg-surface border border-surface-5 rounded-card p-5">
                 {ranking.length === 0 ? (
-                  <Text className="text-ink-4 text-base font-display-italic">
+                  <Text className="text-ink-4 text-base font-sans">
                     Ninguém curtiu nem salvou suas peças ainda.
                   </Text>
                 ) : (
@@ -198,7 +198,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
                       <Text className="text-success text-base font-sans-bold">Está dando certo</Text>
                     </View>
                     <Text className="text-ink text-lg font-display-bold">{destaque.name}</Text>
-                    <Text className="text-ink-3 text-base font-display-italic mt-0.5">
+                    <Text className="text-ink-3 text-base font-sans mt-0.5">
                       {contar(destaque.likes_count, 'curtida', 'curtidas')} e {contar(destaque.saves_count, 'salvo', 'salvos')}. Vale publicar
                       variações dessa peça — cor, estampa — enquanto o público está respondendo.
                     </Text>
@@ -214,7 +214,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
                     <Text className="text-ink text-lg font-display-bold">
                       {contar(resumo.semCurtidas.length, 'peça sem nenhuma curtida', 'peças sem nenhuma curtida')}
                     </Text>
-                    <Text className="text-ink-3 text-base font-display-italic mt-0.5">
+                    <Text className="text-ink-3 text-base font-sans mt-0.5">
                       Costuma ser a foto de capa ou o preço. Troque a primeira foto e veja se o interesse muda.
                     </Text>
                   </View>
@@ -226,7 +226,7 @@ export default function CompanyInsightsScreen(): React.ReactElement {
                       <MaterialCommunityIcons name="package-variant-closed-remove" size={22} color={colors.danger} />
                       <Text className="text-danger text-base font-sans-bold">Reponha o estoque</Text>
                     </View>
-                    <Text className="text-ink-3 text-base font-display-italic">
+                    <Text className="text-ink-3 text-base font-sans">
                       {contar(resumo.semEstoque.length, 'peça está', 'peças estão')} sem estoque — quem quer comprar não consegue.
                     </Text>
                   </View>

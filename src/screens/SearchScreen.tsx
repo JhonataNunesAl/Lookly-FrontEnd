@@ -19,7 +19,7 @@ import { searchLooks, searchSellers } from '../lib/sellers';
 import { fetchCategories } from '../lib/categories';
 import { saveLook } from '../lib/feed';
 import { addToCart, mensagemDeErroCarrinho } from '../lib/commerce';
-import PecaRow, { refDaPeca } from '../components/PecaRow';
+import PecaRow from '../components/PecaRow';
 import Toast from '../components/Toast';
 import ProductDetailSheet from '../components/ProductDetailSheet';
 import FiltroSheet from '../components/FiltroSheet';
@@ -172,12 +172,12 @@ export default function SearchScreen(): React.ReactElement {
   const etiquetas = descreverFiltros(filtros);
 
   const cabecalhoLista = (
-    <Text className="text-ink-3 text-base font-display-italic mb-3">
+    <Text className="text-ink-3 text-base font-sans mb-3">
       {loading
         ? 'Procurando…'
         : `${ativoCount}${temMais ? '+' : ''} ${
             aba === 'looks' ? (ativoCount === 1 ? 'peça' : 'peças') : ativoCount === 1 ? 'loja' : 'lojas'
-          } ${aba === 'looks' && nFiltros > 0 ? 'com esses filtros' : 'no catálogo'}`}
+          } ${aba === 'looks' && nFiltros > 0 ? 'com esses filtros' : 'na vitrine'}`}
     </Text>
   );
 
@@ -188,14 +188,14 @@ export default function SearchScreen(): React.ReactElement {
       {/* Cabeçalho da página: título, campo de busca e o fichário de abas */}
       <SafeAreaView edges={['top']} className="bg-background">
         <View className="px-5 pt-3 pb-2">
-          <Text className="text-ink text-3xl font-display-bold">Busca</Text>
-          <Text className="text-ink-3 text-base font-display-italic">Peças e lojas do catálogo</Text>
+          <Text className="text-ink text-3xl font-display-bold" accessibilityRole="header">Busca</Text>
+          <Text className="text-ink-3 text-base font-sans">Peças e lojas da vitrine</Text>
         </View>
 
-        {/* Campo: linha de preencher de cupom — papel claro, filete fino e sublinhado de tinta */}
+        {/* Campo de busca e botão de filtros */}
         <View className="mx-4 flex-row gap-2">
-        <View className="flex-1 flex-row items-center bg-surface border border-surface-5 border-b-2 border-b-ink px-3 min-h-14">
-          <MaterialCommunityIcons name="book-search-outline" size={24} color={colors.ink[4]} />
+        <View className="flex-1 flex-row items-center bg-background border rounded-full border-ink-5 px-4 min-h-12">
+          <MaterialCommunityIcons name="magnify" size={24} color={colors.ink[4]} />
           <TextInput
             className="flex-1 ml-3 text-ink text-base font-sans-medium"
             textAlignVertical="center"
@@ -225,7 +225,7 @@ export default function SearchScreen(): React.ReactElement {
             onPress={() => setMostrarFiltros(true)}
             accessibilityRole="button"
             accessibilityLabel={nFiltros > 0 ? `Filtrar. ${nFiltros} filtros ativos` : 'Filtrar'}
-            className="px-3 min-h-14 flex-row items-center gap-1.5 bg-surface border border-surface-5 border-b-2 border-b-ink"
+            className="px-4 min-h-12 flex-row items-center gap-1.5 bg-background border rounded-full border-ink-5"
           >
             <MaterialCommunityIcons name="tune-variant" size={22} color={nFiltros > 0 ? colors.seal.DEFAULT : colors.ink.DEFAULT} />
             <Text className={`text-base ${nFiltros > 0 ? 'text-seal font-sans-bold' : 'text-ink font-sans-semibold'}`}>
@@ -235,8 +235,8 @@ export default function SearchScreen(): React.ReactElement {
         )}
         </View>
 
-        {/* Abas de fichário: a aberta é a folha, a fechada fica recuada atrás dela */}
-        <View className="flex-row items-end px-4 mt-4 gap-1">
+        {/* Peças / Lojas */}
+        <View className="flex-row px-4 mt-3 gap-2">
           {(['looks', 'lojas'] as Aba[]).map((tab) => {
             const ativa = aba === tab;
             return (
@@ -246,25 +246,22 @@ export default function SearchScreen(): React.ReactElement {
                 activeOpacity={0.85}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: ativa }}
-                className={`flex-1 items-center justify-center border-2 border-b-0 border-ink ${
-                  ativa ? 'bg-surface min-h-14 -mb-[2px] z-10' : 'bg-surface-3 min-h-12'
+                className={`flex-1 items-center justify-center min-h-12 rounded-full border ${
+                  ativa ? 'bg-ink border-ink' : 'bg-background border-ink-5'
                 }`}
-                style={{ borderTopLeftRadius: 4, borderTopRightRadius: 4 }}
               >
-                {ativa && <View className="absolute top-0 left-0 right-0 h-[4px] bg-seal" />}
-                <Text className={`text-xl ${ativa ? 'text-ink font-display-bold' : 'text-ink-4 font-display'}`}>
+                <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink font-sans-semibold'}`}>
                   {tab === 'looks' ? 'Peças' : 'Lojas'}
                 </Text>
               </TouchableOpacity>
             );
           })}
         </View>
-        <View className="h-[2px] bg-ink" />
 
-        {/* Índice de categorias — texto sublinhado em vez de botões; só vale para peças */}
+        {/* Estilos (categorias reais); só valem para peças */}
         {aba === 'looks' && categories.length > 0 && (
-          <View className="bg-surface border-b border-surface-5">
-            <RolagemHorizontal contentContainerStyle={{ paddingHorizontal: 20, gap: 22 }}>
+          <View className="mt-2">
+            <RolagemHorizontal contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
               {opcoes.map((item) => {
                 const ativa = selectedCategory === item.slug;
                 return (
@@ -273,12 +270,9 @@ export default function SearchScreen(): React.ReactElement {
                     onPress={() => setSelectedCategory(item.slug)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativa }}
-                    className="min-h-12 justify-center"
+                    className={`min-h-12 px-4 justify-center rounded-full border ${ativa ? 'bg-ink border-ink' : 'bg-background border-ink-5'}`}
                   >
-                    <Text
-                      className={`text-lg ${ativa ? 'text-seal font-display-bold' : 'text-ink-3 font-display-italic'}`}
-                      style={ativa ? { textDecorationLine: 'underline', textDecorationColor: colors.seal.DEFAULT } : undefined}
-                    >
+                    <Text className={`text-sm ${ativa ? 'text-white font-sans-bold' : 'text-ink font-sans-semibold'}`}>
                       {item.name}
                     </Text>
                   </TouchableOpacity>
@@ -290,9 +284,9 @@ export default function SearchScreen(): React.ReactElement {
 
         {/* Filtros valendo: etiquetas que saem com um toque */}
         {aba === 'looks' && etiquetas.length > 0 && (
-          <View className="bg-surface-2 border-b border-surface-5">
+          <View className="mt-1">
             <RolagemHorizontal
-              contentContainerStyle={{ paddingHorizontal: 16, gap: 16, alignItems: 'center' }}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 12, alignItems: 'center' }}
             >
               {etiquetas.map((e) => (
                 <TouchableOpacity
@@ -334,9 +328,9 @@ export default function SearchScreen(): React.ReactElement {
           contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
           ListEmptyComponent={
             <View className="items-center pt-12 px-8">
-              <MaterialCommunityIcons name="book-search-outline" size={56} color={colors.ink[5]} />
+              <MaterialCommunityIcons name="magnify" size={56} color={colors.ink[5]} />
               <Text className="text-ink text-xl font-display-bold text-center mt-3">Nenhuma peça encontrada</Text>
-              <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+              <Text className="text-ink-4 text-base font-sans text-center mt-1">
                 {nFiltros > 0 ? 'Nenhuma peça combina com os filtros marcados.' : 'Tente outra palavra ou outra categoria.'}
               </Text>
               {nFiltros > 0 && (
@@ -354,13 +348,13 @@ export default function SearchScreen(): React.ReactElement {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <TouchableOpacity
-              className="flex-row bg-surface rounded-card border border-surface-5 p-3 mb-3"
+              className="flex-row border-b border-surface-5 py-3"
               onPress={() => navigation.navigate('StoreDetail', { sellerId: item.id })}
-              activeOpacity={0.9}
+              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={`Loja ${item.store_name}`}
             >
-              <View className="p-1 border border-ink bg-surface self-start">
+              <View className="self-start overflow-hidden rounded-full">
                 {item.store_logo_url ? (
                   <Image source={{ uri: item.store_logo_url }} className="w-[72px] h-[72px] bg-surface-3" />
                 ) : (
@@ -372,17 +366,16 @@ export default function SearchScreen(): React.ReactElement {
 
               <View className="flex-1 ml-3">
                 <Text className="text-ink text-lg font-display-bold" numberOfLines={2}>{item.store_name}</Text>
-                <Text className="text-ink-4 text-sm font-mono mt-0.5">{refDaPeca(item.id).replace('Ref.', 'Loja')}</Text>
                 {item.description ? (
-                  <Text className="text-ink-3 text-base font-display-italic mt-0.5" numberOfLines={2}>{item.description}</Text>
+                  <Text className="text-ink-3 text-base font-sans mt-0.5" numberOfLines={2}>{item.description}</Text>
                 ) : null}
-                <View className="flex-row items-center justify-between border-t border-dotted border-ink-5 pt-1 mt-2">
+                <View className="flex-row items-center justify-between mt-2">
                   <Text className="text-ink-4 text-sm">
                     {item.rating != null && item.total_reviews
                       ? `Nota ${String(item.rating).replace('.', ',')} · ${contar(item.total_reviews, 'avaliação', 'avaliações')}`
                       : 'Sem avaliações ainda'}
                   </Text>
-                  <Text className="text-seal text-sm font-sans-bold underline">Ver a loja</Text>
+                  <Text className="text-ink text-sm font-sans-bold underline">Ver a loja</Text>
                 </View>
               </View>
             </TouchableOpacity>
@@ -395,7 +388,7 @@ export default function SearchScreen(): React.ReactElement {
             <View className="items-center pt-12 px-8">
               <MaterialCommunityIcons name="storefront-outline" size={56} color={colors.ink[5]} />
               <Text className="text-ink text-xl font-display-bold text-center mt-3">Nenhuma loja encontrada</Text>
-              <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+              <Text className="text-ink-4 text-base font-sans text-center mt-1">
                 Tente outro nome.
               </Text>
             </View>

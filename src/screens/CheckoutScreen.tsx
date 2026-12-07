@@ -175,11 +175,11 @@ export default function CheckoutScreen(): React.ReactElement {
             {erro ? <Text className="text-seal text-base font-sans-bold mt-4">{erro}</Text> : null}
           </ScrollView>
 
-          <SafeAreaView edges={['bottom']} className="bg-surface border-t-2 border-dashed border-ink">
+          <SafeAreaView edges={['bottom']} className="bg-surface border-t border-surface-5">
             <View className="px-5 pt-3 pb-4">
               <View className="flex-row items-end mb-3">
                 <Text className="text-ink text-xl font-display-bold">Total</Text>
-                <View className="flex-1 mx-2 mb-2 border-b border-dotted border-ink-5" />
+                <View className="flex-1" />
                 <Text className="text-seal text-display-sm font-display-bold">{formatarMoeda(total, true)}</Text>
               </View>
               <Button

@@ -81,7 +81,8 @@ import type { SellerCreate, SellerResponse, DocumentInput, LookResponse } from '
 
 /** Stack raiz (App.tsx): auth + os dois dashboards + modais. */
 export type RootStackParamList = {
-  Login: undefined;
+  /** `voltar`: veio de outra página do site; depois de entrar, volta para ela. */
+  Login: { voltar?: boolean } | undefined;
   RegisterUser: undefined;
   RegisterCompany: undefined;
   /** Pós-cadastro, só quando o projeto exige confirmação por e-mail (sem
@@ -104,6 +105,8 @@ export type RootStackParamList = {
   Pedidos: undefined;
   CreateStore: undefined;
   StoreDetail: { sellerId: string };
+  /** Página da peça (só no site; no app a peça abre numa janela). */
+  Peca: { id: string };
   BodyProfile: undefined;
   EditStore: { loja: SellerResponse };
   SellerDocument: undefined;
@@ -119,8 +122,10 @@ export type RootStackParamList = {
 
 /** Abas do comprador. */
 export type UserTabParamList = {
-  Feed: undefined;
-  Buscar: undefined;
+  /** `categoria`: slug do estilo (site: `/?categoria=gotica`). */
+  Feed: { categoria?: string } | undefined;
+  /** Site: `/busca?q=vestido&tipo=lojas`. */
+  Buscar: { q?: string; tipo?: 'pecas' | 'lojas' } | undefined;
   Salvos: undefined;
   Perfil: undefined;
 };

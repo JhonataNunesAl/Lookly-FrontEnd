@@ -44,11 +44,11 @@ function Ficha({
       <View className="flex-1 bg-black/50 justify-end">
         <TouchableOpacity activeOpacity={1} onPress={onClose} accessible={false} className="flex-1" />
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <SafeAreaView edges={['bottom']} className="bg-background border-t-2 border-ink" style={{ maxHeight: height * 0.88 }}>
+          <SafeAreaView edges={['bottom']} className="bg-background rounded-t-hero" style={{ maxHeight: height * 0.88 }}>
             <View className="flex-row items-center px-4 min-h-16">
               <View className="flex-1">
                 <Text className="text-ink text-2xl font-display-bold" numberOfLines={1}>{titulo}</Text>
-                <Text className="text-ink-3 text-base font-display-italic" numberOfLines={2}>{subtitulo}</Text>
+                <Text className="text-ink-3 text-base font-sans" numberOfLines={2}>{subtitulo}</Text>
               </View>
               <TouchableOpacity
                 onPress={onClose}
@@ -59,7 +59,7 @@ function Ficha({
                 <MaterialCommunityIcons name="close" size={26} color={colors.ink.DEFAULT} />
               </TouchableOpacity>
             </View>
-            <View className="h-[5px] border-t-2 border-b border-ink" />
+            <View className="h-px bg-surface-5" />
             <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }} contentContainerStyle={{ padding: 16, paddingBottom: 8 }}>
               {children}
             </ScrollView>
@@ -97,7 +97,7 @@ function NovaColecao({ onCriada }: { onCriada: (c: ColecaoLoja) => void }): Reac
     <View className="mt-4">
       <Text className="text-ink text-base font-display-bold mb-1">Nova coleção</Text>
       <View className="flex-row items-center gap-2">
-        <View className={`flex-1 bg-surface border border-b-2 border-b-ink px-3 min-h-12 justify-center ${erro ? 'border-seal' : 'border-surface-5'}`}>
+        <View className={`flex-1 bg-surface border rounded-lg px-3 min-h-12 justify-center ${erro ? 'border-seal' : 'border-ink-5'}`}>
           <TextInput
             value={nome}
             onChangeText={(t) => { setNome(t); setErro(null); }}
@@ -227,20 +227,20 @@ export function ColecoesSheet({
       subtitulo="Conjuntos seus para organizar as peças, com o nome que quiser."
       onClose={onClose}
     >
-      <View className="border-b border-dotted border-ink-5">{linha(null, 'Todas as peças', null)}</View>
+      <View className="border-b border-surface-5">{linha(null, 'Todas as peças', null)}</View>
 
       {carregando && colecoes.length === 0 ? (
         <ActivityIndicator color={colors.ink.DEFAULT} className="my-4" />
       ) : colecoes.length === 0 ? (
-        <Text className="text-ink-4 text-base font-display-italic mt-3">
+        <Text className="text-ink-4 text-base font-sans mt-3">
           Nenhuma coleção ainda. Crie uma abaixo e, no menu “…” de cada peça, escolha “Coleções” para colocá-la nela.
         </Text>
       ) : (
         colecoes.map((c) => (
-          <View key={c.id} className="flex-row items-center border-b border-dotted border-ink-5">
+          <View key={c.id} className="flex-row items-center border-b border-surface-5">
             {editando === c.id ? (
               <View className="flex-1 flex-row items-center gap-2 py-2">
-                <View className="flex-1 bg-surface border border-surface-5 border-b-2 border-b-ink px-3 min-h-12 justify-center">
+                <View className="flex-1 bg-surface border rounded-lg border-ink-5 px-3 min-h-12 justify-center">
                   <TextInput
                     value={nomeEdicao}
                     onChangeText={setNomeEdicao}
@@ -340,7 +340,7 @@ export function ColecoesDaPecaSheet({
       rodape={<Button variant="primary" label="Salvar" icon="checkmark" loading={salvando} onPress={salvar} />}
     >
       {colecoes.length === 0 ? (
-        <Text className="text-ink-4 text-base font-display-italic">
+        <Text className="text-ink-4 text-base font-sans">
           Você ainda não tem coleções. Crie a primeira abaixo, por exemplo “Sessão de carnaval”.
         </Text>
       ) : (
@@ -352,7 +352,7 @@ export function ColecoesDaPecaSheet({
               onPress={() => alternar(c.id)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: marcada }}
-              className="min-h-12 flex-row items-center gap-3 border-b border-dotted border-ink-5 py-2"
+              className="min-h-12 flex-row items-center gap-3 border-b border-surface-5 py-2"
             >
               <MaterialCommunityIcons
                 name={marcada ? 'checkbox-marked' : 'checkbox-blank-outline'}

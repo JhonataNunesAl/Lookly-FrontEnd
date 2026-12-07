@@ -28,7 +28,7 @@ export function SeletorPeriodo({ valor, onChange }: { valor: Periodo; onChange: 
             onPress={() => onChange(p.id)}
             accessibilityRole="button"
             accessibilityState={{ selected: ativo }}
-            className={`flex-1 min-h-11 items-center justify-center ${ativo ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+            className={`rounded-full flex-1 min-h-11 items-center justify-center ${ativo ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
           >
             <Text className={`text-sm ${ativo ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>{p.rotulo}</Text>
           </TouchableOpacity>
@@ -57,7 +57,7 @@ export function GraficoFaturamento({ serie }: { serie: Metricas['series'] }): Re
   return (
     <View className="mx-4 bg-surface border border-surface-5 rounded-card p-4">
       {maior === 0 ? (
-        <Text className="text-ink-4 text-base font-display-italic">Nenhuma venda no período.</Text>
+        <Text className="text-ink-4 text-base font-sans">Nenhuma venda no período.</Text>
       ) : (
         <>
           <View
@@ -81,7 +81,7 @@ export function GraficoFaturamento({ serie }: { serie: Metricas['series'] }): Re
             </Text>
             <Text className="text-ink-4 text-xs font-sans-medium">{grupos[grupos.length - 1]?.rotulo}</Text>
           </View>
-          <Text className="text-ink-3 text-sm font-display-italic mt-2">
+          <Text className="text-ink-3 text-sm font-sans mt-2">
             Melhor {tamanho > 1 ? 'período' : 'dia'}: {melhor.rotulo}, {formatarMoeda(melhor.valor)}
           </Text>
         </>
@@ -92,7 +92,7 @@ export function GraficoFaturamento({ serie }: { serie: Metricas['series'] }): Re
 
 function ListaPecas({ itens, valor, vazio }: { itens: PecaMetrica[]; valor: (p: PecaMetrica) => string; vazio: string }) {
   if (itens.length === 0) {
-    return <Text className="text-ink-4 text-base font-display-italic px-4">{vazio}</Text>;
+    return <Text className="text-ink-4 text-base font-sans px-4">{vazio}</Text>;
   }
   return (
     <View className="px-4 gap-y-2">
@@ -142,7 +142,7 @@ function QuantoVoceRecebe({ m }: { m: Metricas }) {
         </View>
       )}
       {app > 0 && (
-        <Text className="text-ink-4 text-sm font-display-italic px-5 mt-2">
+        <Text className="text-ink-4 text-sm font-sans px-5 mt-2">
           Só vendas pelo app. O que você vende fora do app não paga taxa nem tarifa.
         </Text>
       )}
@@ -178,7 +178,7 @@ export default function PainelVendas({ m }: { m: Metricas }): React.ReactElement
           ]}
         />
       </View>
-      <Text className="text-ink-4 text-sm font-display-italic px-5 mt-2">
+      <Text className="text-ink-4 text-sm font-sans px-5 mt-2">
         {delta == null
           ? 'Sem vendas no período anterior para comparar.'
           : `${formatarDelta(delta)} de faturamento em relação aos ${m.period_days} dias anteriores.`}
@@ -221,7 +221,7 @@ export default function PainelVendas({ m }: { m: Metricas }): React.ReactElement
             ]}
           />
         </View>
-        <Text className="text-ink-4 text-sm font-display-italic px-5 mt-2">
+        <Text className="text-ink-4 text-sm font-sans px-5 mt-2">
           {lucro == null
             ? 'Informe quanto cada peça custou (em Editar) para ver o lucro e a margem.'
             : m.pieces_without_cost > 0
@@ -245,7 +245,7 @@ export default function PainelVendas({ m }: { m: Metricas }): React.ReactElement
             ]}
           />
         </View>
-        <Text className="text-ink-4 text-sm font-display-italic px-5 mt-2">
+        <Text className="text-ink-4 text-sm font-sans px-5 mt-2">
           "Do estoque que vendeu" = peças vendidas no período ÷ (vendidas + o que ainda está em estoque).
         </Text>
       </View>
@@ -262,7 +262,7 @@ export default function PainelVendas({ m }: { m: Metricas }): React.ReactElement
       {m.views != null && (
         <View className="mt-6">
           <SectionHeader title="Mais vistas" />
-          <Text className="text-ink-4 text-sm font-display-italic px-5 -mt-1 mb-2">
+          <Text className="text-ink-4 text-sm font-sans px-5 -mt-1 mb-2">
             {contar(m.views, 'visualização', 'visualizações')} no feed no período
             {m.views > 0 && m.units_sold > 0 ? ` · 1 venda a cada ${formatarNumero(Math.max(1, Math.round(m.views / m.units_sold)))} vistas` : ''}
           </Text>
@@ -275,7 +275,7 @@ export default function PainelVendas({ m }: { m: Metricas }): React.ReactElement
         {m.stale.length > 0 && (
           <View className="mx-4 mb-2 flex-row gap-2 items-center">
             <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={colors.warning} />
-            <Text className="text-ink-3 text-sm font-display-italic flex-1">
+            <Text className="text-ink-3 text-sm font-sans flex-1">
               Troque a foto de capa, ajuste o preço ou faça um combo. Na aba Estoque, filtre por "Paradas".
             </Text>
           </View>

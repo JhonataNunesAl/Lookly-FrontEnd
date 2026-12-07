@@ -138,12 +138,12 @@ function Linha({ children }: { children: React.ReactNode }) {
 }
 
 function Vazio({ texto }: { texto: string }) {
-  return <Text className="text-ink-4 text-base font-display-italic text-center py-8">{texto}</Text>;
+  return <Text className="text-ink-4 text-base font-sans text-center py-8">{texto}</Text>;
 }
 
 function Busca({ valor, onChange, placeholder }: { valor: string; onChange: (t: string) => void; placeholder: string }) {
   return (
-    <View className="bg-surface border border-surface-5 border-b-2 border-b-ink flex-row items-center px-3 min-h-12 gap-2">
+    <View className="bg-surface border rounded-lg border-ink-5 flex-row items-center px-3 min-h-12 gap-2">
       <Ionicons name="search" size={18} color={colors.ink[4]} />
       <TextInput
         value={valor}
@@ -609,7 +609,7 @@ function AbaPedidos() {
   const lista = useLista<PedidoAdmin>((f) => admin.pedidos({ q: f.q, offset: f.offset, payment_status: f.status }));
   return (
     <View className="gap-3">
-      <Text className="text-ink-4 text-sm font-display-italic">
+      <Text className="text-ink-4 text-sm font-sans">
         Só leitura: quem muda o pagamento é o Mercado Pago, e o envio é marcado pela loja.
       </Text>
       <Busca valor={lista.q} onChange={lista.setQ} placeholder="Buscar pelo @usuário do comprador" />
@@ -669,7 +669,7 @@ function AbaCategorias({ abrir }: { abrir: (d: Dialogo) => void }) {
 
   return (
     <View className="gap-3">
-      <Text className="text-ink-4 text-sm font-display-italic">
+      <Text className="text-ink-4 text-sm font-sans">
         Categorias de estilo do app (ex.: Streetwear). Desativada some dos filtros, mas as peças continuam.
       </Text>
       <Campo rotulo="Nova categoria" value={nova} onChangeText={setNova} placeholder="Ex.: Festa" onSubmitEditing={criar} />

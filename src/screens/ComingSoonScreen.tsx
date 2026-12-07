@@ -29,7 +29,7 @@ export default function ComingSoonScreen(): React.ReactElement {
       <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
       <ScreenHeader title={params.title} onBack={() => navigation.goBack()} />
       <View className="flex-1 items-center justify-center px-8">
-        <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
           <Ionicons name={(params.icon as any) ?? 'time-outline'} size={32} color={colors.signal.DEFAULT} />
         </View>
         <Text className="text-ink text-2xl font-display-bold text-center">Em breve</Text>

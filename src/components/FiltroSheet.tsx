@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,15 +27,18 @@ interface FiltroSheetProps {
 }
 
 /**
- * Ficha de filtros da busca: ordem, faixa de preço, tamanho e estoque, em seções
- * com título serifado e filete vermelho como o resto do catálogo. Trabalha num
- * rascunho — nada vale até "Aplicar"; "Limpar" zera o rascunho sem fechar.
+ * Filtros da busca: ordem, faixa de preço, tamanho e estoque, em seções. No app
+ * sobe de baixo; no site (tela larga) abre como painel na lateral direita.
+ * Trabalha num rascunho — nada vale até "Aplicar"; "Limpar" zera o rascunho sem
+ * fechar.
  */
 export default function FiltroSheet({ visible, filtros, onApply, onClose }: FiltroSheetProps): React.ReactElement {
   const [rascunho, setRascunho] = useState<FiltrosBusca>(filtros);
   const [min, setMin] = useState('');
   const [max, setMax] = useState('');
   const [erro, setErro] = useState<string | null>(null);
+  const { width: larguraJanela } = useWindowDimensions();
+  const lateral = Platform.OS === 'web' && larguraJanela >= 720;
 
   // Cada abertura parte do que está valendo.
   useEffect(() => {
@@ -76,18 +80,25 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
   const total = contarFiltros({ ...rascunho, precoMin: lerPreco(min), precoMax: lerPreco(max) });
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/50 justify-end">
+    <Modal visible={visible} transparent animationType={lateral ? 'fade' : 'slide'} onRequestClose={onClose}>
+      <View className={`flex-1 bg-black/50 ${lateral ? 'flex-row' : 'justify-end'}`}>
         {/* toque fora fecha */}
         <TouchableOpacity activeOpacity={1} onPress={onClose} accessible={false} className="flex-1" />
 
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <SafeAreaView edges={['bottom']} className="bg-background border-t-2 border-ink" style={{ maxHeight: '88%' }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={lateral ? { width: 440, maxWidth: '100%' } : undefined}
+        >
+          <SafeAreaView
+            edges={['bottom']}
+            className={`bg-background ${lateral ? '' : 'rounded-t-hero'}`}
+            style={lateral ? { height: '100%' } : { maxHeight: '88%' }}
+          >
             {/* Cabeçalho da ficha */}
             <View className="flex-row items-center px-4 min-h-16">
               <View className="flex-1">
                 <Text className="text-ink text-2xl font-display-bold">Filtrar peças</Text>
-                <Text className="text-ink-3 text-base font-display-italic">
+                <Text className="text-ink-3 text-base font-sans">
                   {total > 0 ? `${total} ${total === 1 ? 'filtro' : 'filtros'} marcado${total === 1 ? '' : 's'}` : 'Preço, tamanho e muito mais'}
                 </Text>
               </View>
@@ -100,7 +111,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                 <MaterialCommunityIcons name="close" size={26} color={colors.ink.DEFAULT} />
               </TouchableOpacity>
             </View>
-            <View className="h-[5px] border-t-2 border-b border-ink" />
+            <View className="h-px bg-surface-5" />
 
             <ScrollView
               keyboardShouldPersistTaps="handled"
@@ -119,7 +130,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                         onPress={() => setRascunho((r) => ({ ...r, ordem: o.id }))}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: ativa }}
-                        className="flex-row items-center min-h-14 gap-3 border-b border-dotted border-ink-5"
+                        className="flex-row items-center min-h-14 gap-3 border-b border-surface-5"
                       >
                         <MaterialCommunityIcons
                           name={ativa ? 'radiobox-marked' : 'radiobox-blank'}
@@ -130,7 +141,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                           <Text className={`text-base ${ativa ? 'text-ink font-sans-bold' : 'text-ink-3 font-sans-medium'}`}>
                             {o.rotulo}
                           </Text>
-                          <Text className="text-ink-4 text-sm font-display-italic">{o.dica}</Text>
+                          <Text className="text-ink-4 text-sm font-sans">{o.dica}</Text>
                         </View>
                       </TouchableOpacity>
                     );
@@ -173,17 +184,17 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                           accessibilityRole="button"
                           accessibilityState={{ selected: ativa }}
                           className={`min-h-12 px-3 justify-center ${
-                            ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'
+                            ativa ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'
                           }`}
                         >
-                          <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-display-italic'}`}>
+                          <Text className={`text-base ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans'}`}>
                             {f.rotulo}
                           </Text>
                         </TouchableOpacity>
                       );
                     })}
                   </View>
-                  <Text className="text-ink-4 text-sm font-display-italic">
+                  <Text className="text-ink-4 text-sm font-sans">
                     Peças sem preço informado ficam de fora quando há faixa de preço.
                   </Text>
                 </View>
@@ -197,7 +208,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                     selecionados={rascunho.tamanhos}
                     onChange={(tamanhos) => setRascunho((r) => ({ ...r, tamanhos }))}
                   />
-                  <Text className="text-ink-4 text-sm font-display-italic mt-2">
+                  <Text className="text-ink-4 text-sm font-sans mt-2">
                     Mostra a peça que tiver qualquer um dos tamanhos marcados. Peças sem tamanho informado não aparecem aqui.
                   </Text>
                 </View>
@@ -222,7 +233,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
                       <Text className={`text-base ${rascunho.soComEstoque ? 'text-ink font-sans-bold' : 'text-ink-3 font-sans-medium'}`}>
                         Só peças em estoque
                       </Text>
-                      <Text className="text-ink-4 text-sm font-display-italic">Esconde o que está esgotado.</Text>
+                      <Text className="text-ink-4 text-sm font-sans">Esconde o que está esgotado.</Text>
                     </View>
                   </TouchableOpacity>
                 </View>
@@ -230,7 +241,7 @@ export default function FiltroSheet({ visible, filtros, onApply, onClose }: Filt
             </ScrollView>
 
             {/* Rodapé fixo */}
-            <View className="flex-row gap-3 px-4 pt-3 pb-3 border-t border-ink">
+            <View className="flex-row gap-3 px-4 pt-3 pb-3 border-t border-surface-5">
               <View className="flex-1">
                 <Button variant="secondary" label="Limpar" icon="refresh" onPress={limpar} />
               </View>

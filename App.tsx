@@ -1,7 +1,6 @@
 import './global.css';
 import './src/lib/alertWeb';
-import { LARGURA_MAX_WEB } from './src/lib/webLayout';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -10,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import Text from './src/components/Text';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, LinkingOptions } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { cssInterop } from 'nativewind';
 import { createBottomTabNavigator, BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
@@ -18,15 +17,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import {
-  Hind_400Regular,
-  Hind_500Medium,
-  Hind_600SemiBold,
-  Hind_700Bold,
-} from '@expo-google-fonts/hind';
-import { DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic } from '@expo-google-fonts/dm-serif-display';
-import { CourierPrime_400Regular, CourierPrime_700Bold } from '@expo-google-fonts/courier-prime';
+  Archivo_400Regular,
+  Archivo_400Regular_Italic,
+  Archivo_500Medium,
+  Archivo_600SemiBold,
+  Archivo_700Bold,
+} from '@expo-google-fonts/archivo';
 
-// A fonte padrão do corpo (Hind) entra pelo `Text` do app (src/components/Text.tsx):
+// A fonte padrão (Archivo) entra pelo `Text` do app (src/components/Text.tsx):
 // `Text.defaultProps` não funciona mais no RN e o texto sem classe cairia no
 // Roboto do sistema.
 
@@ -80,6 +78,9 @@ import { resetProfile } from './src/utils/algorithm';
 import { definirTela, iniciarLogger, registrarErro } from './src/lib/logger';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import ExcluirContaScreen from './src/screens/ExcluirContaScreen';
+import PecaScreen from './src/screens/PecaScreen';
+import SiteShell, { ColunaDaPagina, comLogin } from './src/components/web/SiteShell';
+import { navigationRef } from './src/lib/navegacao';
 import { ProfileResponse } from './src/types/api';
 
 // Captura global de exceções e promises rejeitadas (ver src/lib/logger.ts).
@@ -87,7 +88,47 @@ iniciarLogger();
 // Acorda o servidor (Render grátis dorme) enquanto a pessoa ainda está no login.
 aquecerServidor();
 
-const navigationRef = createNavigationContainerRef<any>();
+const EH_WEB = Platform.OS === 'web';
+
+/**
+ * Endereços do SITE (no app não há URL, então só vale na web). Cada tela tem o
+ * seu: dá para compartilhar, favoritar e voltar com o navegador. Telas que
+ * dependem de dados passados na navegação (editar loja, confirmar e-mail,
+ * "em breve") ficam de fora: não funcionariam abertas por endereço.
+ */
+const linking: LinkingOptions<any> = {
+  prefixes: [],
+  enabled: EH_WEB,
+  config: {
+    screens: {
+      MainUser: {
+        path: '',
+        screens: { Feed: '', Buscar: 'busca', Salvos: 'salvos', Perfil: 'conta' },
+      },
+      Peca: 'peca/:id',
+      StoreDetail: 'loja/:sellerId',
+      Carrinho: 'carrinho',
+      Checkout: 'finalizar',
+      Pedidos: 'pedidos',
+      Login: 'entrar',
+      RegisterUser: 'cadastro',
+      RegisterCompany: 'cadastro-loja',
+      CreateStore: 'criar-loja',
+      BodyProfile: 'medidas',
+      SellerDocument: 'documento',
+      ExcluirConta: 'excluir-conta',
+      MainBusiness: {
+        path: 'painel',
+        screens: { Dashboard: '', Catalogo: 'estoque', Insights: 'insights', Perfil: 'marca' },
+      },
+      AddProduct: 'painel/nova-peca',
+      ImportProducts: 'painel/importar',
+      Vendas: 'painel/vendas',
+      HistoricoEstoque: 'painel/historico',
+      Admin: 'admin',
+    },
+  },
+};
 
 type RotaInicial = 'Login' | 'MainUser' | 'MainBusiness';
 /** Último painel aberto (usuário ou loja) — só atalho de navegação ao reabrir o
@@ -128,42 +169,41 @@ interface TabIconProps {
   focused: boolean;
 }
 
-// Ícones de ofício, não de interface genérica: cada aba usa o objeto que ela é
-// numa loja de catálogo antigo — livro de catálogo, livro com lupa, etiqueta de
-// preço com coração, ficha de modelo; e, na loja, vitrine, cabide, ábaco de
-// balcão e carimbo. Vêm do MaterialCommunityIcons (já embutido no
-// @expo/vector-icons, sem dependência nativa nova).
+// Ícones do MaterialCommunityIcons (já embutido no @expo/vector-icons, sem
+// dependência nativa nova), um por aba, com par cheio/contorno.
 //
-// Barra de navegação do Material (3–5 destinos, rótulo sempre visível) vestida
-// de índice de catálogo: papel claro, filete de tinta no topo e o item ativo em
-// vermelho de selo; a tarja vermelha que desliza até a aba tocada vive em
-// CatalogTabBar. Fica embaixo, onde o polegar alcança; não é flutuante, então
-// não cobre o conteúdo das telas.
+// Barra de navegação do Material (3–5 destinos, rótulo sempre visível), SÓ NO
+// APP: o item ativo fica em preto e negrito; a tarja vinho que desliza até a
+// aba tocada vive em CatalogTabBar. Fica embaixo, onde o polegar alcança; não é
+// flutuante, então não cobre o conteúdo das telas. No site não há barra de
+// abas: a navegação é o cabeçalho (src/components/web).
 const TabIcon: React.FC<TabIconProps> = ({ glifo, label, focused }) => (
   <View className="items-center justify-center gap-1 w-20">
     <MaterialCommunityIcons
       name={focused ? glifo.ativo : glifo.inativo}
       size={28}
-      color={focused ? colors.seal.DEFAULT : colors.ink[4]}
+      color={focused ? colors.ink.DEFAULT : colors.ink[4]}
     />
-    <Text className={`text-xs ${focused ? 'text-seal font-sans-bold' : 'text-ink-4 font-sans-medium'}`}>
+    <Text className={`text-xs ${focused ? 'text-ink font-sans-bold' : 'text-ink-4 font-sans-medium'}`}>
       {label}
     </Text>
   </View>
 );
 
-// A barra em si (altura, filete, tarja deslizante) é o CatalogTabBar.
+// A barra em si (altura, filete, tarja deslizante) é o CatalogTabBar. No SITE não
+// existe barra de abas: a navegação é o cabeçalho (src/components/web).
+const SEM_BARRA_NA_WEB = EH_WEB ? () => null : (props: any) => <CatalogTabBar {...props} />;
 const tabOptions: BottomTabNavigationOptions = { headerShown: false, tabBarShowLabel: false };
 
 // ─── Tabs do Usuário (Cliente) ───────────────────────────────────────────────
 
 function UserTabs() {
   return (
-    <UserTab.Navigator screenOptions={tabOptions} tabBar={(props) => <CatalogTabBar {...props} />}>
-      <UserTab.Screen name="Feed" component={FeedScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'book-open-page-variant', inativo: 'book-open-page-variant-outline' }} label="Catálogo" focused={focused} /> }} />
-      <UserTab.Screen name="Buscar" component={SearchScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'book-search', inativo: 'book-search-outline' }} label="Busca" focused={focused} /> }} />
-      <UserTab.Screen name="Salvos" component={WishlistScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'tag-heart', inativo: 'tag-heart-outline' }} label="Salvos" focused={focused} /> }} />
-      <UserTab.Screen name="Perfil" component={ProfileScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'card-account-details', inativo: 'card-account-details-outline' }} label="Perfil" focused={focused} /> }} />
+    <UserTab.Navigator screenOptions={tabOptions} tabBar={SEM_BARRA_NA_WEB}>
+      <UserTab.Screen name="Feed" component={FeedScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'hanger', inativo: 'hanger' }} label="Vitrine" focused={focused} /> }} />
+      <UserTab.Screen name="Buscar" component={SearchScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'magnify', inativo: 'magnify' }} label="Busca" focused={focused} /> }} />
+      <UserTab.Screen name="Salvos" component={EH_WEB ? comLogin(WishlistScreen) : WishlistScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'heart', inativo: 'heart-outline' }} label="Salvos" focused={focused} /> }} />
+      <UserTab.Screen name="Perfil" component={EH_WEB ? comLogin(ProfileScreen, 600) : ProfileScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'account', inativo: 'account-outline' }} label="Perfil" focused={focused} /> }} />
     </UserTab.Navigator>
   );
 }
@@ -172,11 +212,11 @@ function UserTabs() {
 
 function BusinessTabs() {
   return (
-    <BusinessTab.Navigator screenOptions={tabOptions} tabBar={(props) => <CatalogTabBar {...props} />}>
+    <BusinessTab.Navigator screenOptions={tabOptions} tabBar={SEM_BARRA_NA_WEB}>
       <BusinessTab.Screen name="Dashboard" component={CompanyDashboardScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'storefront', inativo: 'storefront-outline' }} label="Início" focused={focused} /> }} />
-      <BusinessTab.Screen name="Catalogo" component={CompanyCatalogScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'hanger', inativo: 'hanger' }} label="Estoque" focused={focused} /> }} />
-      <BusinessTab.Screen name="Insights" component={CompanyInsightsScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'abacus', inativo: 'abacus' }} label="Insights" focused={focused} /> }} />
-      <BusinessTab.Screen name="Perfil" component={CompanyProfileScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'stamper', inativo: 'stamper' }} label="Marca" focused={focused} /> }} />
+      <BusinessTab.Screen name="Catalogo" component={CompanyCatalogScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'package-variant', inativo: 'package-variant-closed' }} label="Estoque" focused={focused} /> }} />
+      <BusinessTab.Screen name="Insights" component={CompanyInsightsScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'chart-box', inativo: 'chart-box-outline' }} label="Insights" focused={focused} /> }} />
+      <BusinessTab.Screen name="Perfil" component={CompanyProfileScreen} options={{ tabBarIcon: ({ focused }) => <TabIcon glifo={{ ativo: 'store-cog', inativo: 'store-cog-outline' }} label="Marca" focused={focused} /> }} />
     </BusinessTab.Navigator>
   );
 }
@@ -184,15 +224,17 @@ function BusinessTabs() {
 // ─── App Root (Stack Principal) ───────────────────────────────────────────────
 
 export default function App(): React.ReactElement | null {
-  const [fontsLoaded] = useFonts({
-    Hind_400Regular,
-    Hind_500Medium,
-    Hind_600SemiBold,
-    Hind_700Bold,
-    DMSerifDisplay_400Regular,
-    DMSerifDisplay_400Regular_Italic,
-    CourierPrime_400Regular,
-    CourierPrime_700Bold,
+  // As fontes de ícones entram aqui, uma vez só, antes da primeira tela: sem isso
+  // cada componente pedia o arquivo ao mesmo tempo e, no Expo Go, o download do
+  // Ionicons falhava (ícones invisíveis em todo o app).
+  const [fontsLoaded, erroDeFonte] = useFonts({
+    ...Ionicons.font,
+    ...MaterialCommunityIcons.font,
+    Archivo_400Regular,
+    Archivo_400Regular_Italic,
+    Archivo_500Medium,
+    Archivo_600SemiBold,
+    Archivo_700Bold,
   });
 
   const [rotaInicial, setRotaInicial] = useState<RotaInicial | null>(null);
@@ -216,7 +258,9 @@ export default function App(): React.ReactElement | null {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const pronto = fontsLoaded && rotaInicial !== null;
+  // Se alguma fonte falhar, o app abre mesmo assim (com a fonte do sistema) em vez
+  // de ficar preso na tela de abertura.
+  const pronto = (fontsLoaded || !!erroDeFonte) && rotaInicial !== null;
 
   useEffect(() => {
     if (pronto) SplashScreen.hideAsync().catch(() => {});
@@ -247,17 +291,27 @@ export default function App(): React.ReactElement | null {
     }
   };
 
-  // Mantém a splash (creme, ver app.json) até a fonte carregar — sem isso a
-  // primeira tela pisca com a fonte do sistema antes de trocar pra Hind.
+  // Mantém a splash (branca, ver app.json) até a fonte carregar — sem isso a
+  // primeira tela pisca com a fonte do sistema antes de trocar pra Archivo.
   if (!pronto) return null;
 
   return (
-    <ColunaWeb>
     <ErrorBoundary>
     <SafeAreaProvider>
-    <NavigationContainer ref={navigationRef} onStateChange={lembrarPainel} onReady={() => { lembrarPainel(); voltarDoPagamento(); }}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      documentTitle={{ formatter: () => 'Lookly' }}
+      onStateChange={lembrarPainel}
+      onReady={() => { lembrarPainel(); voltarDoPagamento(); }}
+    >
+      <SiteShell>
       {/* Inicial: Login, ou direto o painel quando já há sessão salva */}
-      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName={rotaInicial ?? 'Login'}>
+      <Stack.Navigator
+        screenOptions={{ headerShown: false }}
+        initialRouteName={rotaInicial ?? 'Login'}
+        screenLayout={EH_WEB ? (props) => <ColunaDaPagina {...props} /> : undefined}
+      >
         
         {/* Fluxo de Autenticação */}
         <Stack.Screen name="Login" component={LoginScreen} />
@@ -325,6 +379,8 @@ export default function App(): React.ReactElement | null {
           component={ExcluirContaScreen}
           options={{ animation: 'slide_from_right' }}
         />
+        {/* Página da peça: só o site usa (no app a peça abre numa janela) */}
+        <Stack.Screen name="Peca" component={PecaScreen} />
         <Stack.Screen name="Vendas" component={VendasScreen} />
         <Stack.Screen name="HistoricoEstoque" component={HistoricoEstoqueScreen} />
         {/* Administração: o botão só aparece para o admin; o servidor recusa os demais */}
@@ -336,36 +392,9 @@ export default function App(): React.ReactElement | null {
         />
 
       </Stack.Navigator>
+      </SiteShell>
     </NavigationContainer>
     </SafeAreaProvider>
     </ErrorBoundary>
-    </ColunaWeb>
-  );
-}
-
-/**
- * No site, o app fica numa coluna do tamanho de um celular, centralizada, com o
- * fundo de papel nas laterais — a mesma experiência do app, sem esticar fotos e
- * botões por 1900px. No celular é transparente (só devolve os filhos).
- */
-function ColunaWeb({ children }: { children: React.ReactNode }): React.ReactElement {
-  if (Platform.OS !== 'web') return <>{children}</>;
-  return (
-    <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#E4D6B6' }}>
-      <View
-        style={{
-          flex: 1,
-          width: '100%',
-          maxWidth: LARGURA_MAX_WEB,
-          overflow: 'hidden',
-          backgroundColor: '#F3E9D2',
-          borderLeftWidth: 1,
-          borderRightWidth: 1,
-          borderColor: 'rgba(0,0,0,0.12)',
-        }}
-      >
-        {children}
-      </View>
-    </View>
   );
 }

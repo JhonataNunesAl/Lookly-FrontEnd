@@ -1,30 +1,28 @@
 ---
-version: 1
+version: 2
 slug: "app-tsx"
 primary_target: "App.tsx"
-related_targets: []
+related_targets: ["src/components/web/SiteShell.tsx", "tailwind.config.js"]
 ---
 
-# Lookly: redesign completo do app (Android)
+# Lookly: app Android e site
 
-Escopo: app inteiro (comprador e loja), prioridade no feed de swipe. Modo: Operate (app de uso repetido, uma mão, em trânsito).
+Escopo: app inteiro (comprador e loja) e o site. Modo: **Operate** no app (uso repetido, uma mão) e no painel da loja; a vitrine do site é **Persuade**/**Experience** (a foto das peças lidera).
 
-Usuário e tarefa: jovem brasileiro desliza peças de moda (foto em tela cheia) e decide curtir, passar ou salvar; depois abre detalhe, carrinho e perfil. Loja gerencia catálogo e estoque. Restrições: Android, Expo/NativeWind, Material 3 manda na estrutura (barra de navegação, alvos 48dp, snackbar), tokens semânticos espelhados em `tailwind.config.js` e `src/theme/colors.ts`, textos em português, sem inventar claims.
+Usuário e tarefa: jovem brasileiro descobre e compra moda de lojas independentes. No app desliza peças e salva o que gosta; no site navega uma grade, abre a peça e compra. A loja publica e gerencia o catálogo. Restrições: Expo/NativeWind, Material 3 manda na estrutura do app (barra de abas, alvos de 48dp), tokens espelhados em `tailwind.config.js` e `src/theme/colors.ts`, textos em português, sem inventar claims.
 
-Direção escolhida: Catálogo vintage de loja (mala direta dos anos 60-70), escolhida pelo dono entre quatro opções de catálogo (lookbook de revista, ficha de catálogo impresso, grife, vintage) depois de recusar a primeira direção (sinalização de aeroporto — "o que eu queria era um catálogo").
-
-Não resolvido: foto real das peças (hoje placeholder SVG não renderiza). O ícone do app já existe (`assets/icon.png`).
+Direção escolhida (dono, 2026-11-26): design simples em **preto, branco e vermelho**, para que as peças e roupas chamem atenção e não qualquer outra coisa. Vitrine interativa: ao passar o mouse, a foto se aproxima devagar e mostra as outras fotos da peça. Substitui o catálogo vintage.
 
 ## Direction contract
 
-THESIS: o app é um catálogo de loja folheado com o dedo: uma página por peça, com moldura, legenda e selo de preço. Recusa a grade de loja online e o minimalismo neutro.
+THESIS: a roupa é a cor da página. Preto, branco e um vermelho; sem ornamento, sem moldura, sem sombra. Recusa o minimalismo genérico de loja (cantos retos, cinzas mortos) e o "template de IA": conceito repetido, margens grossas e desiguais, botões quadrados, grade que some em fade.
 
-OWN-WORLD: papel creme #F3E9D2 com folhas #FBF5E6, tinta marrom #2B1D12, vermelho de selo #B3261E (selo de preço, moldura da foto, aba ativa, ação Curtir), mostarda só sobre tinta escura. DM Serif Display nos títulos, nomes e preços (numerais de linha), Courier Prime só nos códigos de item ("Ref. 0001"), Hind no corpo. Cantos quase retos, filete duplo sob os cabeçalhos, linhas pontilhadas ligando rótulo a valor, carimbo inclinado ao arrastar. Reconhecível sem conteúdo: papel creme, moldura vermelha dupla e selo redondo de preço.
+OWN-WORLD: branco `#EEEEEE`, preto `#1D1616`, vinho `#8E1616` (ação), vivo `#D84040` (só detalhe grande), neutros feitos de preto no branco. Archivo em quatro pesos. Pílulas para botões e chips, raio 12 na foto, filete fino para separar. Reconhecível sem conteúdo: fundo claro, título em negrito, botão vinho em pílula e a faixa preta do rodapé.
 
-STORY: a pessoa entende em um segundo em que página está (cabeçalho), o que é a peça e quanto custa (legenda + selo) e o que pode fazer (três fichas: Passar, Curtir, Salvar). Acredita que folhear é leve e que a loja é de verdade.
+STORY: a pessoa vê a roupa primeiro, o preço logo abaixo, e compra sem sair da grade (botão de carrinho em cada peça).
 
-FIRST VIEWPORT: masthead "Lookly" com filete duplo e chips de categoria; a foto numa moldura vermelha/tinta ocupando a página, com o selo redondo de preço pousado no canto inferior; legenda com nome em serifa, "Ref." datilografada e categoria em itálico; três fichas de ação (Curtir em vermelho no centro); barra de abas de papel com filete de tinta e marcador vermelho na aba ativa.
+FIRST VIEWPORT (site): cabeçalho com marca, busca e conta; estilos sob ele; título da vitrine e a grade de fotos 3:4. (app): marca e estilos, foto em tela quase cheia, nome e preço, três ações (Passar, Curtir, Salvar).
 
-FORM: `catalogo-vintage-de-loja`, escolhido diretamente pelo dono entre as direções A-D apresentadas (D). Assinatura de interação: o carimbo de borracha inclinado (CURTIR / PASSAR) ao arrastar, e a legenda que entra como nova página a cada peça.
+FORM: `vitrine-monocromatica`. Assinatura de interação: a aproximação lenta e gradual da foto (1 → 1,08 em 4,5 s) e a troca de fotos pela posição do mouse.
 
-FINISH: o finish review rodou apenas na direção anterior (aeroporto); para o catálogo foi feita verificação no emulador (login, feed, busca, perfil, sheet, carrinho vazio) e o DESIGN.md foi reescrito. Telas da loja (dashboard, insights, catálogo, formulários) herdam os tokens mas não foram conferidas no aparelho.
+FINISH: site verificado no navegador em 1440px e 390px (vitrine, peça, lojas, entrada). Telas internas (perfil, loja, admin, formulários) herdaram os tokens e a varredura de classes, mas **não foram conferidas uma a uma**, e o app nativo não foi aberto no aparelho após a troca.

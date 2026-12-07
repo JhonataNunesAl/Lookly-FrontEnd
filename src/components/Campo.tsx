@@ -1,47 +1,52 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TextInput, TextInputProps, View } from 'react-native';
 import Text from './Text';
 import { colors } from '../theme/colors';
 
 interface CampoProps extends Omit<TextInputProps, 'style'> {
   rotulo: string;
-  /** Linha de ajuda em itálico sob o campo. */
+  /** Linha de ajuda sob o campo. */
   dica?: string;
-  /** Mensagem de erro (substitui a dica, em vermelho de selo). */
+  /** Mensagem de erro (substitui a dica, em vinho). */
   erro?: string | null;
   multilinha?: boolean;
 }
 
 /**
- * Campo de formulário de catálogo: rótulo, e uma "linha de preencher" de cupom —
- * papel claro, filete fino e sublinhado de tinta mais grosso (a mesma do campo de
- * busca). Substitui as caixas de borda grossa que cada tela montava sozinha.
+ * Campo de formulário: rótulo e caixa de 12dp de raio com filete fino. Com foco,
+ * o filete vira vinho; com erro, vinho e mensagem abaixo. Toda tela usa este
+ * campo em vez de montar uma caixa própria.
  */
 export default function Campo({
-  rotulo, dica, erro, multilinha = false, ...rest
+  rotulo, dica, erro, multilinha = false, onFocus, onBlur, ...rest
 }: CampoProps): React.ReactElement {
+  const [foco, setFoco] = useState(false);
   return (
     <View>
-      <Text className="text-ink text-base font-display-bold mb-1">{rotulo}</Text>
+      <Text className="text-ink text-sm font-sans-semibold mb-1">{rotulo}</Text>
       <View
-        className={`bg-surface border border-b-2 border-b-ink px-3 justify-center ${
-          erro ? 'border-seal' : 'border-surface-5'
-        } ${multilinha ? 'min-h-32 py-3' : 'min-h-14'}`}
+        className={`bg-background border rounded-lg px-4 justify-center ${
+          erro || foco ? 'border-seal' : 'border-ink-5'
+        } ${multilinha ? 'min-h-32 py-3' : 'min-h-12'}`}
       >
         <TextInput
           className="text-ink text-base font-sans-medium"
           placeholderTextColor={colors.ink[5]}
+          selectionColor={colors.seal.DEFAULT}
           accessibilityLabel={rotulo}
           multiline={multilinha}
           textAlignVertical={multilinha ? 'top' : 'center'}
-          style={multilinha ? { minHeight: 88 } : { paddingVertical: 0 }}
+          // Sem o contorno padrão do navegador: o filete vinho da caixa já mostra o foco.
+          style={[multilinha ? { minHeight: 88 } : { paddingVertical: 0 }, { outlineStyle: 'none' } as any]}
+          onFocus={(e) => { setFoco(true); onFocus?.(e); }}
+          onBlur={(e) => { setFoco(false); onBlur?.(e); }}
           {...rest}
         />
       </View>
       {erro ? (
         <Text className="text-seal text-sm font-sans-semibold mt-1">{erro}</Text>
       ) : dica ? (
-        <Text className="text-ink-4 text-sm font-display-italic mt-1">{dica}</Text>
+        <Text className="text-ink-4 text-sm font-sans mt-1">{dica}</Text>
       ) : null}
     </View>
   );

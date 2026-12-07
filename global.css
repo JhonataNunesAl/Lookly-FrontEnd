@@ -1,3 +1,71 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Superfícies do navegador (só valem no site): o que o design não desenha também
+ * leva a paleta — fundo da página, seleção de texto, foco do teclado e barra de
+ * rolagem. Sem isto o navegador mostra azul e cinza de fábrica.
+ */
+html,
+body {
+  background-color: #eeeeee;
+  color: #1d1616;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #8e1616;
+  color: #eeeeee;
+}
+
+/* Foco do teclado: contorno vinho em tudo que se pode alcançar com Tab. */
+:focus-visible {
+  outline: 2px solid #8e1616;
+  outline-offset: 2px;
+}
+
+/* Campos de texto mostram o foco pela borda vinho da própria caixa. */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+input,
+textarea {
+  caret-color: #8e1616;
+}
+
+/* Links do site: o sublinhado e a cor ficam por conta de cada componente. */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Barra de rolagem discreta, nas cores da marca. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7b7777 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #7b7777;
+  border-radius: 8px;
+  border: 2px solid #eeeeee;
+}
+
+/* Quem pede menos movimento não vê nenhuma transição ou animação. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

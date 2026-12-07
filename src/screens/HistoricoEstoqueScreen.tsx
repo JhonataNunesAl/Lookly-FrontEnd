@@ -73,7 +73,7 @@ export default function HistoricoEstoqueScreen(): React.ReactElement {
     const venda = m.kind === 'venda_externa' || m.kind === 'venda_app';
     return (
       <View className="flex-row bg-surface border border-surface-5 rounded-card p-3 mb-2 gap-3">
-        <View className="w-10 h-10 rounded-lg bg-ink items-center justify-center">
+        <View className="w-10 h-10 rounded-full bg-ink items-center justify-center">
           <MaterialCommunityIcons name={info.icone} size={22} color={colors.white} />
         </View>
         <View className="flex-1">
@@ -83,7 +83,7 @@ export default function HistoricoEstoqueScreen(): React.ReactElement {
               {sinal}{ehReserva ? ' reserv.' : ''}
             </Text>
           </View>
-          {!lookId ? <Text className="text-ink-3 text-sm font-display-italic" numberOfLines={1}>{m.look_name}</Text> : null}
+          {!lookId ? <Text className="text-ink-3 text-sm font-sans" numberOfLines={1}>{m.look_name}</Text> : null}
           <Text className="text-ink-4 text-sm font-sans-medium">
             {dataHoraCurta(m.created_at)} · ficou {m.stock_after} em estoque{m.reserved_after ? ` (${m.reserved_after} reserv.)` : ''}
           </Text>
@@ -93,7 +93,7 @@ export default function HistoricoEstoqueScreen(): React.ReactElement {
               {m.channel ? ` · ${rotuloCanal(m.channel)}` : m.kind === 'venda_app' ? ' · App Lookly' : ''}
             </Text>
           ) : null}
-          {m.note ? <Text className="text-ink-3 text-sm font-display-italic">“{m.note}”</Text> : null}
+          {m.note ? <Text className="text-ink-3 text-sm font-sans">“{m.note}”</Text> : null}
         </View>
       </View>
     );
@@ -117,7 +117,7 @@ export default function HistoricoEstoqueScreen(): React.ReactElement {
               onPress={() => setKind(f.id)}
               accessibilityRole="button"
               accessibilityState={{ selected: ativo }}
-              className={`min-h-11 px-3 justify-center ${ativo ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+              className={`rounded-full min-h-11 px-3 justify-center ${ativo ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
             >
               <Text className={`text-sm ${ativo ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>{f.rotulo}</Text>
             </TouchableOpacity>
@@ -138,7 +138,7 @@ export default function HistoricoEstoqueScreen(): React.ReactElement {
         <View className="flex-1 items-center justify-center px-8">
           <MaterialCommunityIcons name="history" size={56} color={colors.ink[5]} />
           <Text className="text-ink text-xl font-display-bold text-center mt-3">Nada registrado aqui</Text>
-          <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+          <Text className="text-ink-4 text-base font-sans text-center mt-1">
             Cada venda, entrada, reserva ou ajuste de estoque aparece nesta lista.
           </Text>
         </View>

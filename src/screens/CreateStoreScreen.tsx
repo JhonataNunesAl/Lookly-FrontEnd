@@ -128,7 +128,7 @@ export default function CreateStoreScreen(): React.ReactElement {
             <View className="gap-y-5">
               <View>
                 <Text className="text-ink text-sm font-sans-bold mb-2">Nome da marca</Text>
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-14">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-14">
                   <Ionicons name="business-outline" size={20} color={colors.ink[5]} />
                   <TextInput
                     className="flex-1 ml-3 text-ink font-sans-medium"
@@ -142,7 +142,7 @@ export default function CreateStoreScreen(): React.ReactElement {
 
               <View>
                 <Text className="text-ink text-sm font-sans-bold mb-2">Bio da marca</Text>
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 py-3 h-24">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 py-3 h-24">
                   <TextInput
                     className="text-ink text-sm"
                     placeholder="Descreva o estilo da sua marca..."
@@ -165,7 +165,7 @@ export default function CreateStoreScreen(): React.ReactElement {
                       onPress={() => atualizarTipo(tipo)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: documentType === tipo }}
-                      className={`flex-1 h-12 rounded-card items-center justify-center border-2 border-ink ${
+                      className={`flex-1 h-12 rounded-full items-center justify-center border border-ink ${
                         documentType === tipo ? 'bg-ink' : 'bg-surface'
                       }`}
                     >
@@ -176,7 +176,7 @@ export default function CreateStoreScreen(): React.ReactElement {
                   ))}
                 </View>
 
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-14">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-14">
                   <Ionicons name="document-text-outline" size={20} color={colors.ink[5]} />
                   <TextInput
                     className="flex-1 ml-3 text-ink font-sans-medium"
@@ -193,7 +193,7 @@ export default function CreateStoreScreen(): React.ReactElement {
                 </View>
 
                 {verifyResult?.valid && (
-                  <View className="mt-3 bg-surface border-2 border-success rounded-card p-4 flex-row items-center gap-3">
+                  <View className="mt-3 bg-surface border border-ink-5 rounded-card p-4 flex-row items-center gap-3">
                     <Ionicons name="checkmark-circle" size={24} color={colors.success} />
                     <Text className="text-ink text-base flex-1 leading-5">{verifyResult.message}</Text>
                   </View>

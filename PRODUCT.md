@@ -8,17 +8,19 @@ android
 
 ## Users
 
-Jovens brasileiros que descobrem moda pelo celular e querem achar peças do estilo deles sem precisar buscar. Usam o app em pequenos intervalos (fila, transporte, sofá), com uma mão, deslizando. Segundo público, no mesmo login: lojas/marcas que publicam as peças, gerenciam catálogo e estoque e acompanham métricas. Uma pessoa pode ser as duas coisas e "virar loja" depois, sem novo cadastro.
+Jovens brasileiros que descobrem moda pelo celular e querem achar peças do estilo deles sem precisar buscar. Usam o app em pequenos intervalos (fila, transporte, sofá), com uma mão, deslizando. Terceiro canal: quem chega pelo **site** (computador ou celular), navega a vitrine em grade, compra sem precisar instalar nada e depois pode virar usuária do app. Segundo público, no mesmo login: lojas/marcas que publicam as peças, gerenciam catálogo e estoque e acompanham métricas. Uma pessoa pode ser as duas coisas e "virar loja" depois, sem novo cadastro.
 
 ## Product Purpose
 
-Lookly é um feed de moda estilo Tinder/Reels. A pessoa desliza uma sequência de looks (foto em tela cheia): para a direita curte, para a esquerda passa, e salva à parte o que tem intenção de comprar. Curtir e salvar são gestos separados de propósito (curtir é barato e frequente; salvar sinaliza intenção de compra). As lojas vendem as peças pelo próprio app (carrinho real; pedidos/pagamento ainda não existem). Sucesso: a pessoa passa muitas peças por sessão, salva o que gosta e chega ao carrinho; a loja é descoberta sem a pessoa ter que procurar.
+Lookly é uma vitrine de moda em dois formatos: no app, um feed de deslizar estilo Tinder/Reels; no site, uma grade de peças com busca e filtros, cabeçalho e rodapé de loja. A pessoa desliza uma sequência de looks (foto em tela cheia): para a direita curte, para a esquerda passa, e salva à parte o que tem intenção de comprar. Curtir e salvar são gestos separados de propósito (curtir é barato e frequente; salvar sinaliza intenção de compra). As lojas vendem as peças pelo próprio app (carrinho real; pedidos/pagamento ainda não existem). Sucesso: a pessoa passa muitas peças por sessão, salva o que gosta e chega ao carrinho; a loja é descoberta sem a pessoa ter que procurar.
 
 ## Positioning
 
 O catálogo é o próprio feed: uma peça publicada por uma loja é ao mesmo tempo o post que se desliza e o item à venda. O app aprende o gosto por categoria a partir de curtidas (+2) e salvamentos (+4). Uma loja online comum não tem esse ritmo de descoberta por gesto; uma rede social de moda não vende dentro.
 
 ## Operating Context
+
+O **site** é o mesmo código do app (React Native Web, publicado no Cloudflare com `npm run deploy:web`), com telas `.web.tsx` onde a estrutura muda: cabeçalho e rodapé no lugar da barra de abas, grade no lugar do deslizar, página própria para cada peça (`/peca/<id>`) e endereços para todas as telas (`linking` no `App.tsx`). A vitrine do site é pública (navegar não exige login); carrinho, salvos e conta pedem entrada.
 
 App nativo Android (Expo SDK 55, React Native 0.83, NativeWind/Tailwind), TypeScript. Backend FastAPI (Lucker) hospedado no Render, banco Postgres e autenticação no Supabase. Tudo em português do Brasil (código, comentários e textos de interface). Dois conjuntos de abas: comprador (feed, busca, salvos, perfil) e loja (início, itens, insights, marca). Telas empurradas: carrinho, pedidos, detalhe de loja, criar/editar loja, documento fiscal, medidas corporais, "Em breve". Primeiro request depois de ocioso pode levar ~40s (plano gratuito do Render).
 
@@ -33,7 +35,7 @@ App nativo Android (Expo SDK 55, React Native 0.83, NativeWind/Tailwind), TypeSc
 
 ## Brand Commitments
 
-Nome: Lookly (o pacote chama-se `fitfeed` e o repositório do backend `Lucker`, por histórico; nome de produto é Lookly). Identidade visual atual: catálogo vintage de loja (mala direta dos anos 60-70), escolhida pelo dono. A primeira versão do redesign ("sinalização de aeroporto") foi recusada; não voltar a ela. Funcionalidade e conteúdo não mudam com o visual.
+Nome: Lookly (o pacote chama-se `fitfeed` e o repositório do backend `Lucker`, por histórico; nome de produto é Lookly). Identidade visual atual: **preto, vermelho e branco, simples, com a roupa como único destaque** (decidida pelo dono em 2026-11-26; paleta `#1D1616`, `#8E1616`, `#D84040`, `#EEEEEE`; ver `DESIGN.md`). Substituiu o "Catálogo vintage de loja" (papel creme, serifa, selo de preço), que não volta. A primeira versão de 2026-10 ("sinalização de aeroporto") também foi recusada; não voltar a ela. Funcionalidade e conteúdo não mudam com o visual.
 
 ## Evidence on Hand
 

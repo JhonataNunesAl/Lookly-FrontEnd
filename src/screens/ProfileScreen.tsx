@@ -29,7 +29,6 @@ import { colors } from '../theme/colors';
 import { MeterBar, SectionHeader, SectionTitle, MenuButton } from '../components/PanelKit';
 import Button from '../components/Button';
 import PecaFoto from '../components/PecaFoto';
-import { refDaPeca } from '../components/PecaRow';
 
 const { width } = Dimensions.get('window');
 /** Retrato da ficha: pouco menos da metade da largura, em proporção de retrato. */
@@ -58,20 +57,19 @@ function decimalBR(n: number | null | undefined, unidade: string): string {
   return `${String(n).replace('.', ',')} ${unidade}`;
 }
 
-/** Linha de ficha técnica: rótulo, linha pontilhada, valor em serifa. */
+/** Linha de dado: rótulo à esquerda, valor à direita. */
 function FichaRow({ label, value }: { label: string; value: string }): React.ReactElement {
   return (
-    <View className="flex-row items-end min-h-12 py-2">
+    <View className="flex-row items-center min-h-12 py-2">
       <Text className="text-ink-3 text-base font-sans-semibold">{label}</Text>
-      <View className="flex-1 mx-2 mb-2 border-b border-dotted border-ink-5" />
-      <Text className="text-ink text-xl font-display-bold">{value}</Text>
+      <View className="flex-1" />
+      <Text className="text-ink text-lg font-display-bold">{value}</Text>
     </View>
   );
 }
 
 /**
- * Perfil como ficha de modelo de catálogo: retrato emoldurado, nome em serifa,
- * código da ficha e as medidas (altura, peso, idade) como ficha técnica. Embaixo,
+ * Perfil: retrato, nome, usuário e as medidas (altura, peso, idade). Embaixo,
  * a coleção (peças salvas) e o gosto de estilo.
  *
  * O "DNA de estilo" (tags/categorias) roda sobre o motor de gosto local
@@ -163,7 +161,7 @@ export default function ProfileScreen(): React.ReactElement {
         {/* ── Cabeçalho da ficha. A barra de status fica dentro do SafeAreaView. ── */}
         <SafeAreaView edges={['top']} className="bg-background">
           <View className="flex-row items-center justify-between px-5 min-h-16 py-2">
-            <Text className="text-ink text-2xl font-display-bold">Ficha de modelo</Text>
+            <Text className="text-ink text-2xl font-display-bold" accessibilityRole="header">Minha conta</Text>
             <Button
               variant="icon"
               icon="camera"
@@ -172,32 +170,20 @@ export default function ProfileScreen(): React.ReactElement {
               loading={trocandoFoto}
             />
           </View>
-          <View className="h-[5px] border-t-2 border-b border-ink" />
+          <View className="h-px bg-surface-5" />
         </SafeAreaView>
 
         {/* ── Retrato + identificação ── */}
         <View className="flex-row px-4 mt-5 gap-4">
           <View style={{ width: RETRATO_L }}>
-            <View className="border-2 border-seal p-1 bg-surface">
-              <View className="border border-ink overflow-hidden bg-surface-3" style={{ height: RETRATO_A }}>
-                {account?.avatar_url ? (
-                  <Image source={{ uri: account.avatar_url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                ) : (
-                  <View className="flex-1 items-center justify-center">
-                    <Ionicons name="person" size={RETRATO_L * 0.5} color={colors.ink[6]} />
-                  </View>
-                )}
-              </View>
-            </View>
-
-            {/* Selo pousado no canto do retrato: tamanho da coleção */}
-            <View
-              pointerEvents="none"
-              className="absolute -bottom-4 -right-3 w-20 h-20 rounded-full bg-seal border-2 border-surface items-center justify-center"
-              style={{ transform: [{ rotate: '-8deg' }] }}
-            >
-              <Text className="text-white text-xs font-sans-semibold">coleção</Text>
-              <Text className="text-white text-2xl font-display-black">{vitrine.length}</Text>
+            <View className="rounded-lg overflow-hidden bg-surface-3" style={{ height: RETRATO_A }}>
+              {account?.avatar_url ? (
+                <Image source={{ uri: account.avatar_url }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+              ) : (
+                <View className="flex-1 items-center justify-center">
+                  <Ionicons name="person" size={RETRATO_L * 0.5} color={colors.ink[6]} />
+                </View>
+              )}
             </View>
           </View>
 
@@ -206,15 +192,17 @@ export default function ProfileScreen(): React.ReactElement {
               {nomeExibido}
             </Text>
             {account?.username ? (
-              <Text className="text-ink-3 text-lg font-display-italic mt-1" numberOfLines={1}>
+              <Text className="text-ink-3 text-lg font-sans mt-1" numberOfLines={1}>
                 @{account.username}
               </Text>
             ) : (
-              <Text className="text-ink-3 text-lg font-display-italic mt-1">Membro Lookly</Text>
+              <Text className="text-ink-3 text-lg font-sans mt-1">Membro Lookly</Text>
             )}
-            {account?.id ? <Text className="text-ink-4 text-sm font-mono mt-2">{refDaPeca(account.id).replace('Ref.', 'Ficha')}</Text> : null}
+            <Text className="text-ink-4 text-sm font-sans mt-2">
+              {vitrine.length} {vitrine.length === 1 ? 'peça salva' : 'peças salvas'}
+            </Text>
             {account?.bio ? (
-              <Text className="text-ink-2 text-base font-display-italic leading-6 mt-3" numberOfLines={5}>
+              <Text className="text-ink-2 text-base font-sans leading-6 mt-3" numberOfLines={5}>
                 {account.bio}
               </Text>
             ) : null}
@@ -227,7 +215,7 @@ export default function ProfileScreen(): React.ReactElement {
           <TouchableOpacity
             onPress={loadAccount}
             accessibilityRole="button"
-            className="mx-4 mt-6 bg-danger rounded-card p-3 min-h-12 flex-row items-center gap-3"
+            className="mx-4 mt-6 bg-seal rounded-card p-3 min-h-12 flex-row items-center gap-3"
           >
             <Ionicons name="cloud-offline-outline" size={22} color={colors.white} />
             <Text className="text-white text-sm font-sans-semibold flex-1">
@@ -236,9 +224,9 @@ export default function ProfileScreen(): React.ReactElement {
           </TouchableOpacity>
         )}
 
-        {/* ── Ficha técnica: as medidas da modelo (GET /api/body-profile/me) ── */}
+        {/* ── Medidas (GET /api/body-profile/me) ── */}
         <View className="mt-9">
-          <SectionHeader title="Ficha técnica" actionLabel="Editar" onAction={() => navigation.navigate('BodyProfile')} />
+          <SectionHeader title="Minhas medidas" actionLabel="Editar" onAction={() => navigation.navigate('BodyProfile')} />
           <View className="mx-4 bg-surface rounded-card border border-surface-5 px-4 py-1">
             <FichaRow label="Idade" value={idade != null ? `${idade} anos` : '—'} />
             <View className="border-t border-surface-5" />
@@ -249,8 +237,8 @@ export default function ProfileScreen(): React.ReactElement {
               <>
                 <View className="border-t border-surface-5" />
                 <View className="py-3">
-                  <Text className="text-ink-3 text-base font-sans-semibold">Medidas</Text>
-                  <Text className="text-ink text-lg font-display-italic mt-1">{body.measurements}</Text>
+                  <Text className="text-ink-3 text-base font-sans-semibold">Outras medidas</Text>
+                  <Text className="text-ink text-lg font-sans mt-1">{body.measurements}</Text>
                 </View>
               </>
             ) : null}
@@ -282,19 +270,16 @@ export default function ProfileScreen(): React.ReactElement {
                   accessibilityLabel={`${peca.name}. Ver coleção`}
                   className="w-28"
                 >
-                  <View className="p-1 border border-ink bg-surface">
-                    <PecaFoto uri={peca.photos[0]} compact className="w-full h-36" />
-                  </View>
-                  <Text className="text-ink text-base font-display-bold mt-1.5" numberOfLines={1}>
+                  <PecaFoto uri={peca.photos[0]} compact className="w-full h-36 rounded-lg" />
+                  <Text className="text-ink text-base font-sans-semibold mt-1.5" numberOfLines={1}>
                     {peca.name}
                   </Text>
-                  <Text className="text-ink-4 text-xs font-mono">{refDaPeca(peca.id)}</Text>
                 </TouchableOpacity>
               ))}
             </RolagemHorizontal>
           ) : (
-            <Text className="text-ink-3 text-lg font-display-italic px-5">
-              Salve peças no catálogo para montar sua coleção.
+            <Text className="text-ink-3 text-lg font-sans px-5">
+              Salve peças para montar sua coleção.
             </Text>
           )}
         </View>
@@ -307,7 +292,7 @@ export default function ProfileScreen(): React.ReactElement {
             {topStyles.length > 0 && (
               <View className="flex-row flex-wrap gap-2 mb-5">
                 {topStyles.map((style) => (
-                  <View key={style} className="bg-ink px-3 h-9 rounded-lg justify-center">
+                  <View key={style} className="bg-ink px-4 h-9 rounded-full justify-center">
                     <Text className="text-white text-sm capitalize font-sans-bold">{style}</Text>
                   </View>
                 ))}
@@ -319,7 +304,7 @@ export default function ProfileScreen(): React.ReactElement {
                 pintar por tamanho apenas repetiria o que o comprimento já diz. */}
             {categorias.length > 0 ? (
               <>
-                <Text className="text-ink-3 text-lg font-display-italic mb-3">
+                <Text className="text-ink-3 text-lg font-sans mb-3">
                   Onde seu gosto se concentra
                 </Text>
                 {categorias.map((cat) => (
@@ -328,7 +313,7 @@ export default function ProfileScreen(): React.ReactElement {
               </>
             ) : (
               <Text className="text-ink-4 text-base">
-                Deslize no catálogo para revelar seus estilos e categorias favoritos.
+                Curta e salve peças para revelar seus estilos e categorias favoritos.
               </Text>
             )}
           </View>

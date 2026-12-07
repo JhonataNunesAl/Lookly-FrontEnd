@@ -93,7 +93,7 @@ export default function PedidoScreen(): React.ReactElement {
         </View>
       ) : ordenados.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
             <Ionicons name="cube-outline" size={32} color={colors.signal.DEFAULT} />
           </View>
           <Text className="text-ink text-2xl font-display-bold text-center">Nenhum pedido ainda</Text>
@@ -163,7 +163,7 @@ export default function PedidoScreen(): React.ReactElement {
 
                 <View className="flex-row items-end mt-3 pt-3 border-t border-dashed border-ink">
                   <Text className="text-ink text-lg font-display-bold">Total</Text>
-                  <View className="flex-1 mx-2 mb-2 border-b border-dotted border-ink-5" />
+                  <View className="flex-1" />
                   <Text className="text-seal text-xl font-display-bold">{formatarMoeda(Number(p.total), true)}</Text>
                 </View>
 

@@ -222,7 +222,7 @@ const handleRegister = async () => {
                       activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={`flex-row items-center px-4 min-h-12 rounded-card border-2 border-ink ${
+                      className={`flex-row items-center px-4 min-h-12 rounded-full border border-ink ${
                         isSelected ? 'bg-ink' : 'bg-surface'
                       }`}
                     >
@@ -260,7 +260,7 @@ function InputField({ label, placeholder, icon, secureTextEntry = false, keyboar
   return (
     <View>
       <Text className="text-ink text-sm font-sans-bold mb-2">{label}</Text>
-      <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-16">
+      <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-16">
         <Ionicons name={icon} size={20} color={colors.ink[5]} />
         <TextInput
           className="flex-1 ml-3 text-ink"

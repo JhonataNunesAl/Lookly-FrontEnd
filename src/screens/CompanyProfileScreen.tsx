@@ -95,7 +95,7 @@ export default function CompanyProfileScreen(): React.ReactElement {
   if (error || !loja) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-10">
-        <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
           <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
         </View>
         <Text className="text-ink text-xl font-display-bold text-center">Não foi possível carregar sua loja</Text>
@@ -113,7 +113,7 @@ export default function CompanyProfileScreen(): React.ReactElement {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
 
         {/* ── Cabeçalho da marca: logo, nome e nota ── */}
-        <SafeAreaView edges={['top']} className="bg-background border-b-2 border-ink">
+        <SafeAreaView edges={['top']} className="bg-background border-b border-surface-5">
           <View className="flex-row items-center gap-4 px-5 pt-4 pb-5">
             {loja.store_logo_url ? (
               <Image source={{ uri: loja.store_logo_url }} className="w-20 h-20 rounded-card border border-surface-5 bg-surface-4" />

@@ -13,6 +13,7 @@
     "ts:check": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo-google-fonts/archivo": "^0.4.2",
     "@expo-google-fonts/courier-prime": "^0.4.1",
     "@expo-google-fonts/dm-serif-display": "^0.4.2",
     "@expo-google-fonts/hind": "^0.4.1",

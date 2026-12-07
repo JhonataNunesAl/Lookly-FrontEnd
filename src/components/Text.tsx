@@ -2,7 +2,7 @@ import React from 'react';
 import { Text as RNText, TextProps } from 'react-native';
 
 /**
- * `Text` do app: igual ao do React Native, mas com a fonte do corpo (Hind) como
+ * `Text` do app: igual ao do React Native, mas com a fonte do app (Archivo) como
  * padrão. O RN não herda `fontFamily` do pai e `Text.defaultProps` não funciona
  * mais, então sem isto todo texto sem classe `font-*` cai no Roboto do sistema.
  *

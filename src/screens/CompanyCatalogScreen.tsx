@@ -229,7 +229,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
                 <Text className="text-warning text-sm font-sans-semibold">{rotuloStatus}</Text>
               </View>
             ) : null}
-            <Text className="text-ink-3 text-sm font-display-italic mt-0.5">
+            <Text className="text-ink-3 text-sm font-sans mt-0.5">
               {item.units_sold > 0
                 ? `${contar(item.units_sold, 'vendida', 'vendidas')} · ${formatarMoeda(item.revenue)}`
                 : 'Nenhuma venda ainda'}
@@ -247,7 +247,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
         </View>
 
         {/* Ações rápidas */}
-        <View className="flex-row border-t border-dotted border-ink-5 mt-3">
+        <View className="flex-row border-t border-surface-5 mt-3">
           <TouchableOpacity
             onPress={() => abrirMovimento(item, 'venda_externa')}
             disabled={item.stock_quantity <= 0}
@@ -317,7 +317,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
         <View className="flex-row items-center px-5 min-h-16 py-2 gap-3">
           <View className="flex-1">
             <Text className="text-ink text-3xl font-display-bold">Estoque</Text>
-            <Text className="text-ink-3 text-base font-display-italic">
+            <Text className="text-ink-3 text-base font-sans">
               {counts.todos == null
                 ? 'Suas peças'
                 : colecao && rotuloColecao
@@ -346,11 +346,11 @@ export default function CompanyCatalogScreen(): React.ReactElement {
             onPress={() => navigation.navigate('AddProduct')}
           />
         </View>
-        <View className="h-[5px] border-t-2 border-b border-ink" />
+        <View className="h-px bg-surface-5" />
       </SafeAreaView>
 
       {/* Busca */}
-      <View className="mx-4 mt-3 flex-row items-center bg-surface border border-surface-5 border-b-2 border-b-ink px-3 min-h-14">
+      <View className="mx-4 mt-3 flex-row items-center bg-surface border rounded-lg border-ink-5 px-3 min-h-14">
         <MaterialCommunityIcons name="magnify" size={24} color={colors.ink[4]} />
         <TextInput
           placeholder="Nome, descrição ou marca"
@@ -385,7 +385,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
               onPress={() => setSituacao(s.id)}
               accessibilityRole="button"
               accessibilityState={{ selected: ativa }}
-              className={`min-h-11 px-3 flex-row items-center gap-1.5 ${ativa ? 'bg-ink border-2 border-ink' : 'bg-surface border border-surface-5'}`}
+              className={`rounded-full min-h-11 px-3 flex-row items-center gap-1.5 ${ativa ? 'bg-ink border border-ink rounded-full' : 'bg-background border border-ink-5 rounded-full'}`}
             >
               <Text className={`text-sm ${ativa ? 'text-white font-sans-bold' : 'text-ink-3 font-sans-semibold'}`}>{s.rotulo}</Text>
               {n != null ? (
@@ -459,7 +459,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
           refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => { setAtualizando(true); load(true); }} />}
           ListHeaderComponent={
             total > itens.length || filtrosAtivos.length > 0 ? (
-              <Text className="text-ink-4 text-sm font-display-italic mb-2">
+              <Text className="text-ink-4 text-sm font-sans mb-2">
                 {contar(total, 'peça encontrada', 'peças encontradas')} · {rotuloOrdem.toLowerCase()}
               </Text>
             ) : null
@@ -473,7 +473,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
           <Text className="text-ink text-xl font-display-bold text-center mt-3">
             {semNenhumaPeca ? 'Nenhuma peça cadastrada ainda' : 'Nenhuma peça com esse filtro'}
           </Text>
-          <Text className="text-ink-4 text-base font-display-italic text-center mt-1">
+          <Text className="text-ink-4 text-base font-sans text-center mt-1">
             {semNenhumaPeca
               ? 'Cadastre a primeira, ou traga o estoque todo de uma planilha.'
               : filtrosAtivos.length > 0
@@ -510,7 +510,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
       >
         <View className="flex-1 bg-black/60 justify-end">
           <TouchableOpacity activeOpacity={1} onPress={() => setFicha(null)} accessible={false} className="flex-1" />
-          <View className="bg-background rounded-t-card border-t-2 border-ink p-4 pb-8" style={{ maxHeight: '80%' }}>
+          <View className="bg-background rounded-t-hero p-4 pb-8" style={{ maxHeight: '80%' }}>
             <Text className="text-ink text-xl font-display-bold mb-2 px-1">
               {ficha === 'categoria' ? 'Categoria' : 'Ordenar por'}
             </Text>
@@ -530,7 +530,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
                     }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: ativa }}
-                    className="min-h-12 flex-row items-center px-1 border-b border-dotted border-ink-5"
+                    className="min-h-12 flex-row items-center px-1 border-b border-surface-5"
                   >
                     <Text className={`flex-1 text-base ${ativa ? 'text-seal font-sans-bold' : 'text-ink font-sans-medium'}`}>{o.rotulo}</Text>
                     {ativa ? <Ionicons name="checkmark" size={20} color={colors.seal.DEFAULT} /> : null}
@@ -563,7 +563,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
       {/* Mais ações */}
       <Modal visible={!!menuDe} transparent animationType="fade" onRequestClose={() => setMenuDe(null)}>
         <TouchableOpacity activeOpacity={1} onPress={() => setMenuDe(null)} className="flex-1 bg-black/60 justify-end">
-          <View className="bg-background rounded-t-card border-t-2 border-ink p-4 pb-8">
+          <View className="bg-background rounded-t-hero p-4 pb-8">
             <Text className="text-ink text-xl font-display-bold px-1" numberOfLines={1}>{menuDe?.name}</Text>
             {menuDe ? (
               [
@@ -598,7 +598,7 @@ export default function CompanyCatalogScreen(): React.ReactElement {
                   key={op.rotulo}
                   onPress={op.acao}
                   accessibilityRole="button"
-                  className="min-h-12 flex-row items-center gap-3 px-1 border-b border-dotted border-ink-5"
+                  className="min-h-12 flex-row items-center gap-3 px-1 border-b border-surface-5"
                 >
                   <MaterialCommunityIcons name={op.icone} size={22} color={op.perigo ? colors.danger : colors.ink.DEFAULT} />
                   <Text className={`text-base font-sans-semibold ${op.perigo ? 'text-danger' : 'text-ink'}`}>{op.rotulo}</Text>

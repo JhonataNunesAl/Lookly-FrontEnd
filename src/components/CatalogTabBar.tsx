@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
 
 /**
- * Barra de abas de catálogo: papel claro com filete de tinta no topo e UMA
- * tarja vermelha que desliza até a aba tocada (em vez de aparecer e sumir em
- * cada aba). A tarja se estica no meio do caminho e volta ao tamanho ao chegar
- * — o movimento "aponta" para o destino.
+ * Barra de abas do APP (no site não existe: lá a navegação é o cabeçalho).
+ * Fundo branco, filete fino no topo e UMA tarja vinho que desliza até a aba
+ * tocada (em vez de aparecer e sumir em cada aba). A tarja se estica no meio do
+ * caminho e volta ao tamanho ao chegar — o movimento "aponta" para o destino.
  *
- * Altura = 72dp de conteúdo + a barra de navegação do sistema (0 em gestos,
+ * Altura = 64dp de conteúdo + a barra de navegação do sistema (0 em gestos,
  * ~48dp nos 3 botões).
  */
 export default function CatalogTabBar({ state, descriptors, navigation }: BottomTabBarProps): React.ReactElement {
@@ -45,24 +45,25 @@ export default function CatalogTabBar({ state, descriptors, navigation }: Bottom
     <View
       onLayout={(e) => setLargura(e.nativeEvent.layout.width)}
       style={{
-        backgroundColor: colors.surface.DEFAULT,
-        borderTopWidth: 2,
-        borderTopColor: colors.ink.DEFAULT,
-        height: 72 + insets.bottom,
+        backgroundColor: colors.background,
+        borderTopWidth: 1,
+        borderTopColor: colors.surface[5],
+        height: 64 + insets.bottom,
         paddingBottom: insets.bottom,
         flexDirection: 'row',
       }}
     >
-      {/* Tarja vermelha deslizante, por cima do filete de tinta */}
+      {/* Tarja vinho deslizante, por cima do filete */}
       {largura > 0 && (
         <Animated.View
           pointerEvents="none"
           style={{
             position: 'absolute',
-            top: -2,
+            top: -1,
             left: larguraAba * 0.25,
             width: larguraTarja,
-            height: 5,
+            height: 3,
+            borderRadius: 2,
             backgroundColor: colors.seal.DEFAULT,
             transform: [
               { translateX: x },
@@ -94,7 +95,7 @@ export default function CatalogTabBar({ state, descriptors, navigation }: Bottom
             activeOpacity={0.7}
             style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
           >
-            {options.tabBarIcon?.({ focused: focado, color: focado ? colors.seal.DEFAULT : colors.ink[4], size: 24 })}
+            {options.tabBarIcon?.({ focused: focado, color: focado ? colors.ink.DEFAULT : colors.ink[4], size: 24 })}
           </TouchableOpacity>
         );
       })}

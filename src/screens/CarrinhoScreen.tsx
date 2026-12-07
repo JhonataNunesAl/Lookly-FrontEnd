@@ -131,7 +131,7 @@ export default function CarrinhoScreen(): React.ReactElement {
               accessibilityRole="button"
               accessibilityState={{ disabled: item.quantity <= 1 }}
               accessibilityLabel={`Diminuir quantidade de ${item.name}`}
-              className={`w-12 h-12 rounded-lg bg-ink items-center justify-center ${item.quantity <= 1 ? 'opacity-40' : ''}`}
+              className={`w-12 h-12 rounded-full bg-ink items-center justify-center ${item.quantity <= 1 ? 'opacity-40' : ''}`}
             >
               <Ionicons name="remove" size={22} color={colors.white} />
             </TouchableOpacity>
@@ -142,7 +142,7 @@ export default function CarrinhoScreen(): React.ReactElement {
               onPress={() => updateQuantity(item.lookId, 1)}
               accessibilityRole="button"
               accessibilityLabel={`Aumentar quantidade de ${item.name}`}
-              className="w-12 h-12 rounded-lg bg-ink items-center justify-center"
+              className="w-12 h-12 rounded-full bg-ink items-center justify-center"
             >
               <Ionicons name="add" size={22} color={colors.white} />
             </TouchableOpacity>
@@ -174,7 +174,7 @@ export default function CarrinhoScreen(): React.ReactElement {
         </View>
       ) : error ? (
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
             <Ionicons name="cloud-offline-outline" size={32} color={colors.white} />
           </View>
           <Text className="text-ink text-xl font-display-bold text-center">Não foi possível carregar o carrinho</Text>
@@ -184,7 +184,7 @@ export default function CarrinhoScreen(): React.ReactElement {
         </View>
       ) : cartItems.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-4">
             <Ionicons name="bag-outline" size={32} color={colors.signal.DEFAULT} />
           </View>
           <Text className="text-ink text-2xl font-display-bold text-center">Carrinho vazio</Text>
@@ -206,11 +206,11 @@ export default function CarrinhoScreen(): React.ReactElement {
           />
 
           {/* Nota de pedido: linha tracejada de destaque e o total em serifa */}
-          <SafeAreaView edges={['bottom']} className="bg-surface border-t-2 border-dashed border-ink">
+          <SafeAreaView edges={['bottom']} className="bg-surface border-t border-surface-5">
             <View className="px-5 pt-3 pb-4">
               <View className="flex-row items-end mb-3">
                 <Text className="text-ink text-xl font-display-bold">Total</Text>
-                <View className="flex-1 mx-2 mb-2 border-b border-dotted border-ink-5" />
+                <View className="flex-1" />
                 {totalPartes && (
                   <Text className="text-seal text-display-sm font-display-bold">
                     R$ {totalPartes.inteiro},{totalPartes.centavos}

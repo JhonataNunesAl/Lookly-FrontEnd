@@ -125,7 +125,7 @@ export default function StoreDetailScreen(): React.ReactElement {
       <View className="flex-1 bg-background">
         <ScreenHeader title="Loja" onBack={() => navigation.goBack()} />
         <View className="flex-1 items-center justify-center px-8">
-          <View className="w-16 h-16 rounded-lg bg-danger items-center justify-center mb-4">
+          <View className="w-16 h-16 rounded-full bg-seal items-center justify-center mb-4">
             <Ionicons name="storefront-outline" size={32} color={colors.white} />
           </View>
           <Text className="text-ink text-xl font-display-bold text-center">
@@ -165,7 +165,7 @@ export default function StoreDetailScreen(): React.ReactElement {
               {seller.store_logo_url ? (
                 <Image source={{ uri: seller.store_logo_url }} className="w-16 h-16 rounded-lg bg-surface-4" />
               ) : (
-                <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center">
+                <View className="w-16 h-16 rounded-full bg-ink items-center justify-center">
                   <Ionicons name="storefront" size={30} color={colors.signal.DEFAULT} />
                 </View>
               )}

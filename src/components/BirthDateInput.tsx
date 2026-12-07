@@ -23,11 +23,11 @@ export default function BirthDateInput({
 }: BirthDateInputProps): React.ReactElement {
   return (
     <View>
-      <Text className="text-ink text-sm font-sans-bold mb-2 ml-1">
+      <Text className="text-ink text-sm font-sans-bold mb-2">
         Data de nascimento
       </Text>
       <View className="flex-row gap-x-3">
-        <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 h-14 justify-center flex-1">
+        <View className="bg-surface border rounded-lg border-ink-5 px-4 h-14 justify-center flex-1">
           <TextInput
             className="text-ink font-sans-medium text-center"
             placeholder="DD"
@@ -38,7 +38,7 @@ export default function BirthDateInput({
             onChangeText={onChangeDay}
           />
         </View>
-        <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 h-14 justify-center flex-1">
+        <View className="bg-surface border rounded-lg border-ink-5 px-4 h-14 justify-center flex-1">
           <TextInput
             className="text-ink font-sans-medium text-center"
             placeholder="MM"
@@ -49,7 +49,7 @@ export default function BirthDateInput({
             onChangeText={onChangeMonth}
           />
         </View>
-        <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 h-14 justify-center flex-[1.4]">
+        <View className="bg-surface border rounded-lg border-ink-5 px-4 h-14 justify-center flex-[1.4]">
           <TextInput
             className="text-ink font-sans-medium text-center"
             placeholder="AAAA"

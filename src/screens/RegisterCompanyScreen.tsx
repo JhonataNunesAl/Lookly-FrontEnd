@@ -214,7 +214,7 @@ const handleRegister = async () => {
 
               <View>
                 <Text className="text-ink text-sm font-sans-bold mb-2">Senha</Text>
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-16">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-16">
                   <Ionicons name="lock-closed-outline" size={20} color={colors.ink[5]} />
                   <TextInput
                     className="flex-1 ml-3 text-ink font-sans-medium"
@@ -246,7 +246,7 @@ const handleRegister = async () => {
 
               <View>
                 <Text className="text-ink text-sm font-sans-bold mb-2">Bio da marca</Text>
-                <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 py-3 h-28">
+                <View className="bg-surface border rounded-lg border-ink-5 px-4 py-3 h-28">
                   <TextInput
                     className="text-ink text-sm"
                     placeholder="Descreva o estilo da sua marca para os clientes..."
@@ -267,7 +267,7 @@ const handleRegister = async () => {
                     <TouchableOpacity 
                       key={cat}
                       onPress={() => setCategory(cat)}
-                      className={`mr-2 min-h-12 px-4 justify-center rounded-lg border-2 border-ink ${category === cat ? 'bg-ink' : 'bg-surface'}`}
+                      className={`mr-2 min-h-12 px-4 justify-center rounded-full border border-ink ${category === cat ? 'bg-ink' : 'bg-surface'}`}
                     >
                       <Text className={`text-sm font-sans-bold ${category === cat ? 'text-white' : 'text-ink'}`}>{cat}</Text>
                     </TouchableOpacity>
@@ -293,7 +293,7 @@ function InputField({ label, placeholder, value, onChange, icon, keyboardType = 
   return (
     <View>
       <Text className="text-ink text-sm font-sans-bold mb-2">{label}</Text>
-      <View className="bg-surface border border-b-2 border-surface-5 border-b-ink px-4 flex-row items-center h-16">
+      <View className="bg-surface border rounded-lg border-ink-5 px-4 flex-row items-center h-16">
         <Ionicons name={icon} size={20} color={colors.ink[5]} />
         <TextInput
           className="flex-1 ml-3 text-ink font-sans-medium"

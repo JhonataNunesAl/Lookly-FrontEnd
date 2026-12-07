@@ -143,7 +143,7 @@ export default function ConfirmEmailScreen(): React.ReactElement {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <View className="flex-1 px-6 justify-center">
           <View className="items-center mb-10">
-            <View className="w-16 h-16 rounded-lg bg-ink items-center justify-center mb-5">
+            <View className="w-16 h-16 rounded-full bg-ink items-center justify-center mb-5">
               <Ionicons name="mail-open-outline" size={32} color={colors.signal.DEFAULT} />
             </View>
             <Text className="text-ink text-2xl font-display-bold text-center">Confirme seu e-mail</Text>
@@ -155,7 +155,7 @@ export default function ConfirmEmailScreen(): React.ReactElement {
 
           <TextInput
             accessibilityLabel="Código de 6 dígitos"
-            className="bg-surface border border-b-2 border-surface-5 border-b-ink h-16 text-center text-ink text-3xl font-display-bold"
+            className="bg-surface border rounded-lg border-ink-5 h-16 text-center text-ink text-3xl font-display-bold"
             placeholder="000000"
             placeholderTextColor={colors.ink[5]}
             keyboardType="number-pad"
